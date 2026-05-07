@@ -1,6 +1,6 @@
 <template>
     <div class="card">
-        <Galleria :value="images" :numVisible="5" containerStyle="max-width: 640px"
+        <Galleria :value="images" :numVisible="5" containerStyle="max-width: 640px; margin: 0 auto"
             :showThumbnails="false" :showIndicators="true" :circular="true"
             :autoPlay="true" :transitionInterval="8000" class='gallery'>
             <template #item="slotProps">
@@ -57,7 +57,7 @@ const images = ref([
 .gallery-container {
   position: relative;
   width: 100%;
-  height: 400px;   /* must be a fixed height */
+  height: 400px;
   overflow: hidden;
 }
 

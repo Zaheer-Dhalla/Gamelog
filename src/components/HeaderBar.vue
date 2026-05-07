@@ -1,5 +1,5 @@
 <template>
-    <Menubar :model="items"/>
+    <Menubar :model="items" class="menubar"/>
 </template>
 
 <script setup lang="ts">
@@ -52,3 +52,8 @@ const items = ref([
     }
 ]);
 </script>
+<style scoped>
+    .menubar {
+        margin-bottom: 20px;
+    }
+</style>
