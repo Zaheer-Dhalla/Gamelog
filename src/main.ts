@@ -3,6 +3,7 @@ import App from './App.vue'
 import PrimeVue from 'primevue/config'
 import Aura from '@primevue/themes/aura'   // or Lara, Nora, Material
 import 'primeicons/primeicons.css'
+import './assets/main.css'
 
 const app = createApp(App)
 
