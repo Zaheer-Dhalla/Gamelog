@@ -9,12 +9,14 @@
               Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
           </p>
 
-          <div class="flex items-center gap-4 justify-center lg:justify-start">
-              <Button label="Learn More" type="button" />
-              <Button label="Live Demo" type="button" outlined />
+          <div class="flex items-center gap-4 justify-center lg:justify-start pt-4">
+              <Button label="Get Started" type="button" />
           </div>
         </div>
     <LandingGallery class="w-full"/>
+  </div>
+  <div class="pt-10">
+    some text heresome text heresome text heresome text heresome text heresome text heresome text heresome text heresome text heresome text heresome text heresome text heresome text here
   </div>
 </template>
 
