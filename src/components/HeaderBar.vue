@@ -4,19 +4,15 @@
             <!-- PUT APP NAME AND APP LOGO HERE -->
         </template>
         <template #end>
-            <Button v-slot="slotProps" asChild :to="'/signup'">
-                <button style="color: 'black'"
-                    v-bind="slotProps"
-                    class="sign-up rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 border-none px-6 py-3 font-bold hover:ring-2 cursor-pointer ring-offset-2 ring-offset-surface-0 dark:ring-offset-surface-900 ring-primary transition-all">
-                    SIGN UP / LOGIN
-                </button>
-            </Button>
+            <Button label="Login" severity="contrast" raised to="/loginPage"/>
+            <Button label="SIGN UP" severity="secondary" raised to="/signupPage"/>
         </template>
     </Menubar>
 </template>
 
 <script setup lang="ts">
-import Menubar from 'primevue/menubar'
+import Menubar from 'primevue/menubar';
+import Button from 'primevue/button';
 import {ref} from "vue";
 const items = ref([
     {
