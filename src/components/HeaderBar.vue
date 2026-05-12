@@ -4,8 +4,12 @@
             <!-- PUT APP NAME AND APP LOGO HERE -->
         </template>
         <template #end>
-            <Button label="Login" severity="contrast" raised to="/loginPage"/>
-            <Button label="SIGN UP" severity="secondary" raised to="/signupPage"/>
+             <Button asChild v-slot="slotProps" severity="secondary" raised>
+                <RouterLink :class="slotProps.class" to="/login">Login</RouterLink>
+             </Button>
+             <Button asChild v-slot="slotProps" severity="contrast" raised>
+                <RouterLink :class="slotProps.class" to="/signup">SIGN UP</RouterLink>
+             </Button>
         </template>
     </Menubar>
 </template>

@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LandingPage from '@/pages/LandingPage.vue';
 import SignUp from '@/pages/SignUp.vue';
-import Login from '@/pages/Login.vue';
+import Login from '@/pages/LoginPage.vue';
 
 const router = createRouter({
   history: createWebHistory(),
