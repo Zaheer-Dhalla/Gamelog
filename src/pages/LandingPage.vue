@@ -10,7 +10,7 @@
           </p>
 
           <div class="flex items-center gap-4 justify-center lg:justify-start pt-4">
-              <Button label="Get Started" type="button" />
+              <Button class='get-started-btn' label="Get Started" type="button" />
           </div>
         </div>
     <LandingGallery class="w-full"/>
@@ -40,5 +40,8 @@
     width: 100%;
     align-items: center;
   }
+}
+.get-started-btn {
+  background-color: #0D9488;
 }
 </style>

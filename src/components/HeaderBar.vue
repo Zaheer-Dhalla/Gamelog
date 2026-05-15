@@ -42,14 +42,15 @@ const items = ref([
     display: flex;
     justify-content: space-between;
     margin-bottom: 20px;
-    background-color: #10b981
+    background-color: #0D9488;
 }
 
 :deep(.p-menubar-item-label) {
-    color: #2c3e50;
+    color: white;
 }
 
 :deep(.p-menubar-item-icon) {
     color: white;
 }
+
 </style>
