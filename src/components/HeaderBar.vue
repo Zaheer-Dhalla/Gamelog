@@ -4,8 +4,12 @@
             <!-- PUT APP NAME AND APP LOGO HERE -->
         </template>
         <template #end>
-            <Button label="Login" severity="contrast" raised to="/loginPage"/>
-            <Button label="SIGN UP" severity="secondary" raised to="/signupPage"/>
+             <Button asChild v-slot="slotProps" severity="secondary" raised>
+                <RouterLink :class="slotProps.class" to="/login">Login</RouterLink>
+             </Button>
+             <Button asChild v-slot="slotProps" severity="contrast" raised>
+                <RouterLink :class="slotProps.class" to="/signup">SIGN UP</RouterLink>
+             </Button>
         </template>
     </Menubar>
 </template>
@@ -38,14 +42,15 @@ const items = ref([
     display: flex;
     justify-content: space-between;
     margin-bottom: 20px;
-    background-color: #10b981
+    background-color: #0D9488;
 }
 
 :deep(.p-menubar-item-label) {
-    color: #2c3e50;
+    color: white;
 }
 
 :deep(.p-menubar-item-icon) {
     color: white;
 }
+
 </style>
