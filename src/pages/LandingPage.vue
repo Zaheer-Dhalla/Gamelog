@@ -8,7 +8,6 @@
           <p class="text-surface-0/90 lg:text-surface-700 dark:text-surface-200 text-xl leading-normal mb-8 max-w-xl lg:max-w-none">
               Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
           </p>
-
           <div class="flex items-center gap-4 justify-center lg:justify-start pt-4">
               <Button class='get-started-btn' label="Get Started" type="button" />
           </div>
@@ -22,10 +21,10 @@
 </template>
 
 <script setup lang="ts">
-  // Import Components here
-  import HeaderBar from '@/components/HeaderBar.vue';
-  import LandingGallery from '@/components/LandingGallery.vue';
-  import Button from 'primevue/button'
+// Import Components here
+import HeaderBar from '@/components/HeaderBar.vue';
+import LandingGallery from '@/components/LandingGallery.vue';
+import Button from 'primevue/button';
 </script>
 
 <style scoped>

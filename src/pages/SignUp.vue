@@ -57,59 +57,59 @@ const isDataEntered = computed<boolean>(() =>
   !!password1.value && 
   !!password2.value && 
   password1.value === password2.value
-)
+);
 function isValidEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 async function validateFields(): Promise<boolean> {
 
-    if (!username.value) {
-        signUpError.value = 'Username is required'
-        return false
-    }
+  if (!username.value) {
+    signUpError.value = 'Username is required';
+    return false;
+  }
   
-    if (!email.value || !isValidEmail(email.value)) {
-        signUpError.value = 'Please enter a valid email'
-        return false;
-    }
-        if (!password1.value || password1.value.length < 6) {
-        signUpError.value = 'Password must be at least 6 characters';
-        return false;
-    }
+  if (!email.value || !isValidEmail(email.value)) {
+    signUpError.value = 'Please enter a valid email';
+    return false;
+  }
+  if (!password1.value || password1.value.length < 6) {
+    signUpError.value = 'Password must be at least 6 characters';
+    return false;
+  }
   // Check if username is already taken
-    const { data: existingUsername } = await supabase
+  const { data: existingUsername } = await supabase
     .from('profiles')
     .select('username')
     .eq('username', username.value)
-    .single()
+    .single();
 
-    if (existingUsername) {
-        signUpError.value = 'Username is already taken';
-        return false;
-    }
+  if (existingUsername) {
+    signUpError.value = 'Username is already taken';
+    return false;
+  }
 
   // Check if email is already taken
-    const { data: existingEmail } = await supabase
+  const { data: existingEmail } = await supabase
     .from('profiles')
     .select('email')
     .eq('email', email.value)
-    .single()
+    .single();
 
-    if (existingEmail) {
-        signUpError.value = 'An account with this email already exists'
-        return false
-    }
-    return true
+  if (existingEmail) {
+    signUpError.value = 'An account with this email already exists';
+    return false;
+  }
+  return true;
 }
 
 
 async function signUp() {
-  loading.value = true
-  const isValid = await validateFields()
+  loading.value = true;
+  const isValid = await validateFields();
   if (!isValid) {
-    loading.value = false
-    return
+    loading.value = false;
+    return;
   }
 
   const { data, error: err } = await supabase.auth.signUp({
@@ -118,18 +118,18 @@ async function signUp() {
     options: {
       data: { username: username.value }
     }
-  })
+  });
 
   if (err) {
     if (err.message.includes('rate limit')) {
-      signUpError.value = 'Too many attempts, please try again later'
+      signUpError.value = 'Too many attempts, please try again later';
     } else if (err.message.includes('User already registered')) {
-        signUpError.value = 'An account with this email already exists';
+      signUpError.value = 'An account with this email already exists';
     } else {
-      signUpError.value = err.toString()
+      signUpError.value = err.toString();
     }
-    loading.value = false
-    return
+    loading.value = false;
+    return;
   }
 
   // insert into profiles table
@@ -139,16 +139,16 @@ async function signUp() {
       id: data.user?.id,
       username: username.value,
       email: email.value
-    })
+    });
 
   if (profileErr) {
-    signUpError.value = 'Error saving profile: ' + profileErr.message
-    loading.value = false
-    return
+    signUpError.value = 'Error saving profile: ' + profileErr.message;
+    loading.value = false;
+    return;
   }
 
-  router.push('/login')
-  loading.value = false
+  router.push('/login');
+  loading.value = false;
 }
 </script>
 <style scoped>
