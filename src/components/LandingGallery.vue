@@ -20,12 +20,12 @@
 </template>
 
 <script setup lang='ts'>
-import Galleria from 'primevue/galleria'
-import { ref } from "vue";
-import ds3 from '@/assets/photos/landing-gallery/ds3.jpg'
-import ratchet from '@/assets/photos/landing-gallery/ratchet.jpg'
-import hollowKnight from '@/assets/photos/landing-gallery/silksong.png'
-import ssUltimate from '@/assets/photos/landing-gallery/ssUltimate.png'
+import Galleria from 'primevue/galleria';
+import { ref } from 'vue';
+import ds3 from '@/assets/photos/landing-gallery/ds3.jpg';
+import ratchet from '@/assets/photos/landing-gallery/ratchet.jpg';
+import hollowKnight from '@/assets/photos/landing-gallery/silksong.png';
+import ssUltimate from '@/assets/photos/landing-gallery/ssUltimate.png';
 
 
 const images = ref([
@@ -49,7 +49,7 @@ const images = ref([
     alt: 'Super Smash Ultimate',
     title: 'Super Smash Ultimate'
   }
-])
+]);
 
 </script>
 

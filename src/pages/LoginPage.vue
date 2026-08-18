@@ -43,8 +43,9 @@ import Checkbox from 'primevue/checkbox';
 import InputText from 'primevue/inputtext';
 import Password from 'primevue/password';
 import { supabase } from '@/supabase';
-import { useRouter } from 'vue-router'
+import { useRouter } from 'vue-router';
 import { ref, computed } from 'vue';
+
 const user = ref('');
 const password = ref('');
 const checked1 = ref(true);
@@ -54,8 +55,10 @@ const router = useRouter();
 const isDataEntered = computed<boolean>(() =>
   !!user.value && !!password.value
 );
+
+
 function isValidEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 async function login() {
   loading.value = true;
@@ -63,32 +66,29 @@ async function login() {
   let loginEmail;
 
   if (!isValidEmail(user.value)) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('email')
-      .eq('username', user.value)
-      .single()
+    const { data, error } = await supabase.rpc('get_email_by_username', { p_username: user.value });
 
     if (error || !data) {
-      loginError.value = 'No account found with that username'
-      loading.value = false
-      return
+      loginError.value = 'No account found with that username';
+      loading.value = false;
+      return;
     }
-    loginEmail = data.email;
+    loginEmail = data;
   }
 
   const { error: err } = await supabase.auth.signInWithPassword({
     email: loginEmail,
     password: password.value
-  })
+  });
 
   if (err) {
+    loading.value = false;
     loginError.value = 'Invalid credentials';
     throw(err);
   } else {
     router.push('/dashboard');
   }
-  loading.value = false
+  loading.value = false;
 }
 
 
