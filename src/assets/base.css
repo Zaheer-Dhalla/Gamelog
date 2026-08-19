@@ -32,6 +32,13 @@
 
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
+  --color-text-muted: var(--vt-c-text-light-2);
+  --color-text-on-primary: #222;
+  --color-error: #900;
+  --container-bg: #e6bfff;
+  --container-text: #000;
+  --link-color: #0066cc;
+  --link-hover-color: #0052a3;
 
   --section-gap: 160px;
 }
@@ -47,6 +54,13 @@
 
     --color-heading: var(--vt-c-text-dark-1);
     --color-text: var(--vt-c-text-dark-2);
+    --color-text-muted: var(--vt-c-text-dark-2);
+    --color-text-on-primary: #222;
+    --color-error: #900;
+    --container-bg: #6a0dad;
+    --container-text: #fff;
+    --link-color: #fff;
+    --link-hover-color: #e6f0ff;
   }
 }
 

@@ -13,7 +13,7 @@
             <img :src="game.background_image" :alt="game.name" class="w-10 h-10 object-cover rounded" />
             <div>
               <p class="font-bold text-sm">{{ game.name }}</p>
-              <p class="text-xs text-gray-500">{{ game.released }}</p>
+              <p class="text-xs">{{ game.released }}</p>
             </div>
           </div>
         </div>
@@ -81,16 +81,21 @@ async function searchGames() {
 
 <style>
   .game-container {
-    border: 2px solid black;
+    border: 2px solid var(--color-border);
     border-radius: 15px;
     height: 500px;
-    background: #e7c7ff;
+    background: var(--container-bg);
+    color: var(--container-text);
   }
   .user-greeting {
     font-size: x-large;
+    color: var(--color-text-on-primary);
   }
   .search-wrapper {
     position: relative;
+  }
+  .search-wrapper label {
+    color: var(--color-text-on-primary);
   }
   .search-results {
     position: absolute;
@@ -99,8 +104,8 @@ async function searchGames() {
     width: 300px;
     max-height: 400px;
     overflow-y: auto;
-    background: white;
-    border: 1px solid #ddd;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     z-index: 100;
@@ -111,8 +116,12 @@ async function searchGames() {
     gap: 10px;
     padding: 8px 12px;
     cursor: pointer;
+    color: inherit;
   }
   .search-result-item:hover {
-    background: #f3e8ff;
+    background: var(--color-background-soft);
+  }
+  .search-result-item .text-xs {
+    color: var(--color-text-muted);
   }
 </style>
