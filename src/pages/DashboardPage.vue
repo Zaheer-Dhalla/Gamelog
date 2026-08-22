@@ -9,7 +9,7 @@
           <p class="p-2">Searching...</p>
         </div>
         <div v-else-if="games.length" class="search-results">
-          <div v-for="game in games" :key="game.id" class="search-result-item">
+          <div v-for="game in games" :key="game.id" class="search-result-item" @click="selectGame(game)">
             <img :src="game.background_image" :alt="game.name" class="w-10 h-10 object-cover rounded" />
             <div>
               <p class="font-bold text-sm">{{ game.name }}</p>
@@ -20,13 +20,30 @@
       </div>
     </div>
     <div class="game-container">
+      <GameCard
+        v-for="game in userGames"
+        :key="game.id"
+        :game="game"
+        @edit="handleEditGame"
+        @remove="handleRemoveGame"
+      />
     </div>
-</template>
+    <GameRatingModal
+      v-if="showModal && selectedGame"
+      :game="selectedGame"
+      :is-open="showModal"
+      :initial-rating="selectedGame?.personalRating"
+      @close="showModal = false"
+      @confirm="saveGameToDashboard"
+    />
+  </template>
 
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue';
 import { supabase } from '@/supabase';
 import HeaderBar from '@/components/HeaderBar.vue';
+import GameCard from '@/components/GameCard.vue';
+import GameRatingModal from '@/components/GameRatingModal.vue';
 import InputText from 'primevue/inputtext';
 interface Game {
   id: number;
@@ -48,14 +65,25 @@ interface Game {
   }[];
 }
 
+interface UserGame extends Game {
+  personalRating: number;
+  // maybe add more personal fields later (comments, tags, etc)
+}
+
 const gamesApi = import.meta.env.VITE_RAWG_API_KEY;
 const username = ref('');
 const gameInput = ref('');
 const games = ref<Game[]>([]);
+const userGames = ref<UserGame[]>([]);
 const loading = ref(false);
+const showModal = ref(false);
+const selectedGame = ref<Game | null>(null);
 onMounted(async() => {
   const { data } = await supabase.auth.getUser();
   username.value = data.user?.user_metadata?.username;
+
+  // Mock user games for demonstration
+  
 });
 
 let debounceTimer: ReturnType<typeof setTimeout>;
@@ -77,6 +105,34 @@ async function searchGames() {
     loading.value = false;
   }, 1000);
 }
+
+function selectGame(game: Game) {
+  selectedGame.value = game;
+  showModal.value = true;
+}
+
+function handleEditGame(game: UserGame) {
+  selectedGame.value = game;
+  showModal.value = true;
+}
+
+function handleRemoveGame(gameId: number) {
+  userGames.value = userGames.value.filter(g => g.id !== gameId);
+}
+
+function saveGameToDashboard(userGame: UserGame) {
+  // Update existing or add new
+  const index = userGames.value.findIndex(g => g.id === userGame.id);
+  if (index !== -1) {
+    userGames.value[index] = userGame;
+  } else {
+    // Avoid duplicates (though not strictly possible with index check, it's safe)
+    userGames.value.push(userGame);
+  }
+  gameInput.value = '';
+  games.value = [];
+  showModal.value = false;
+}
 </script>
 
 <style>
@@ -86,6 +142,9 @@ async function searchGames() {
     height: 500px;
     background: var(--container-bg);
     color: var(--container-text);
+    overflow-y: auto;
+    padding: 20px;
+    margin-top: 10px;
   }
   .user-greeting {
     font-size: x-large;
