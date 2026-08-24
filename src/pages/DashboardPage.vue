@@ -20,13 +20,18 @@
       </div>
     </div>
     <div class="game-container">
-      <GameCard
-        v-for="game in userGames"
-        :key="game.id"
-        :game="game"
-        @edit="handleEditGame"
-        @remove="handleRemoveGame"
-      />
+      <template v-for="group in groupedGames" :key="group.rating">
+        <div class="rating-divider">
+          {{ group.rating }} Stars
+        </div>
+        <GameCard
+          v-for="game in group.games"
+          :key="game.id"
+          :game="game"
+          @edit="handleEditGame"
+          @remove="handleRemoveGame"
+        />
+      </template>
     </div>
     <GameRatingModal
       v-if="showModal && selectedGame"
@@ -39,7 +44,7 @@
   </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { supabase } from '@/supabase';
 import HeaderBar from '@/components/HeaderBar.vue';
 import GameCard from '@/components/GameCard.vue';
@@ -76,6 +81,24 @@ const gameInput = ref('');
 const games = ref<Game[]>([]);
 const userGames = ref<UserGame[]>([]);
 const loading = ref(false);
+
+const groupedGames = computed(() => {
+  const groups: Record<number, UserGame[]> = {};
+  userGames.value.forEach(game => {
+    const groupRating = Math.floor(game.personalRating);
+    if (!groups[groupRating]) {
+      groups[groupRating] = [];
+    }
+    groups[groupRating].push(game);
+  });
+
+  return Object.entries(groups)
+    .map(([rating, games]) => ({
+      rating: parseInt(rating),
+      games: [...games].sort((a, b) => b.personalRating - a.personalRating)
+    }))
+    .sort((a, b) => b.rating - a.rating);
+});
 const showModal = ref(false);
 const selectedGame = ref<Game | null>(null);
 onMounted(async() => {
@@ -139,12 +162,29 @@ function saveGameToDashboard(userGame: UserGame) {
   .game-container {
     border: 2px solid var(--color-border);
     border-radius: 15px;
-    height: 500px;
+    height: 70vh;
     background: var(--container-bg);
     color: var(--container-text);
     overflow-y: auto;
     padding: 20px;
     margin-top: 10px;
+  }
+  .rating-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 10px 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .rating-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
   }
   .user-greeting {
     font-size: x-large;
