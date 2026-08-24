@@ -63,7 +63,7 @@ function isValidEmail(email: string): boolean {
 async function login() {
   loading.value = true;
 
-  let loginEmail;
+  let loginEmail = user.value;
 
   if (!isValidEmail(user.value)) {
     const { data, error } = await supabase.rpc('get_email_by_username', { p_username: user.value });
