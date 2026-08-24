@@ -1,58 +1,40 @@
 <template>
-    <Menubar :model="items" class="menubar">
-        <template #start>
-            <!-- PUT APP NAME AND APP LOGO HERE -->
-        </template>
-        <template #end>
-            <div v-if="!isLoggedIn">
-                <Button asChild v-slot="slotProps" severity="secondary" raised>
-                    <RouterLink :class="slotProps.class" to="/login">Login</RouterLink>
-                </Button>
-                <Button asChild v-slot="slotProps" severity="contrast" raised>
-                    <RouterLink :class="slotProps.class" to="/signup">SIGN UP</RouterLink>
-                </Button>
+    <header class="header-container">
+        <div class="header-bar">
+            <div class="logo-section">
+                <RouterLink to="/" class="logo">
+                    <span class="logo-icon">🎮</span>
+                    <span class="logo-text">Game Network</span>
+                </RouterLink>
             </div>
-        <div v-else>
-            <Button severity="secondary" raised @click="logout">Log out</Button>
+
+            <div class="nav-actions">
+                <div v-if="!isLoggedIn" class="auth-buttons">
+                    <RouterLink to="/login" class="btn-login">Login</RouterLink>
+                    <RouterLink to="/signup" class="btn-signup">Sign Up</RouterLink>
+                </div>
+                <div v-else class="user-actions">
+                    <Button severity="secondary" raised @click="logout" class="btn-logout">Log out</Button>
+                </div>
+            </div>
         </div>
-        </template>
-    </Menubar>
+    </header>
 </template>
 
 <script setup lang="ts">
-import Menubar from 'primevue/menubar';
 import Button from 'primevue/button';
-import {ref, onMounted} from 'vue';
+import { ref, onMounted } from 'vue';
 import { supabase } from '@/supabase';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const isLoggedIn = ref(false);
-const items = ref([
-  {
-    label: 'Home',
-    icon: 'pi pi-home'
-  },
-  {
-    label: 'Features',
-    icon: 'pi pi-star'
-  },
-  {
-    label: 'Projects',
-    icon: 'pi pi-search',
-  },
-  {
-    label: 'Contact',
-    icon: 'pi pi-envelope'
-  },
-]);
 
 onMounted(async() => {
   const { data } = await supabase.auth.getSession();
   isLoggedIn.value = !!data.session;
 
-  // keep it reactive when session changes
-  supabase.auth.onAuthStateChange((event, session) => {
+  supabase.auth.onAuthStateChange((_event, session) => {
     isLoggedIn.value = !!session;
   });
 });
@@ -62,20 +44,104 @@ async function logout() {
   router.push('/');
 }
 </script>
+
 <style scoped>
-.menubar {
+.header-container {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    padding: 1rem 2rem 0 2rem;
+    pointer-events: none;
+}
+
+.header-bar {
+    pointer-events: auto;
     display: flex;
     justify-content: space-between;
-    margin-bottom: 20px;
-    background-color: #0D9488;
+    align-items: center;
+    height: 64px;
+    padding: 0 1.5rem;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(8px);
 }
 
-:deep(.p-menubar-item-label) {
+.logo-section {
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--color-text);
+    font-weight: 800;
+    font-size: 1.25rem;
+    transition: opacity 0.2s;
+}
+
+.logo:hover {
+    opacity: 0.8;
+}
+
+.logo-icon {
+    font-size: 1.5rem;
+}
+
+.logo-text {
+    background: linear-gradient(to right, var(--container-bg), #a855f7);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.btn-login {
+    text-decoration: none;
+    color: var(--color-text);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.5rem 1rem;
+    transition: color 0.2s;
+}
+
+.btn-login:hover {
+    color: var(--container-bg);
+}
+
+.btn-signup {
+    text-decoration: none;
+    background: var(--container-bg);
     color: white;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 9999px;
+    transition: transform 0.2s, opacity 0.2s;
 }
 
-:deep(.p-menubar-item-icon) {
-    color: white;
+.btn-signup:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
 }
 
+.btn-logout {
+    font-size: 0.875rem;
+    padding: 0.4rem 1rem;
+    border-radius: 9999px;
+}
 </style>
