@@ -102,11 +102,25 @@ const groupedGames = computed(() => {
 const showModal = ref(false);
 const selectedGame = ref<Game | null>(null);
 onMounted(async() => {
-  const { data } = await supabase.auth.getUser();
-  username.value = data.user?.user_metadata?.username;
+  const { data: userData } = await supabase.auth.getUser();
+  username.value = userData.user?.user_metadata?.username;
 
-  // Mock user games for demonstration
-  
+  const user = userData.user;
+  if (!user) return;
+
+  const { data: gamesData, error } = await supabase
+    .from('user_games')
+    .select('*')
+    .eq('user_id', user.id);
+
+  if (error) {
+    return;
+  } else if (gamesData) {
+    userGames.value = gamesData.map(row => ({
+      ...row.game_data,
+      personalRating: row.personal_rating
+    }));
+  }
 });
 
 let debounceTimer: ReturnType<typeof setTimeout>;
@@ -139,19 +153,54 @@ function handleEditGame(game: UserGame) {
   showModal.value = true;
 }
 
-function handleRemoveGame(gameId: number) {
+async function handleRemoveGame(gameId: number) {
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+
+  if (!userId) return;
+
+  const { error } = await supabase
+    .from('user_games')
+    .delete()
+    .eq('user_id', userId)
+    .eq('game_id', gameId);
+
+  if (error) {
+    return;
+  }
+
   userGames.value = userGames.value.filter(g => g.id !== gameId);
 }
 
-function saveGameToDashboard(userGame: UserGame) {
-  // Update existing or add new
+async function saveGameToDashboard(userGame: UserGame) {
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+
+  if (!userId) return;
+
+  const { id, personalRating, ...gameData } = userGame;
+
+  const { error } = await supabase
+    .from('user_games')
+    .upsert({
+      user_id: userId,
+      game_id: id,
+      game_data: gameData,
+      personal_rating: personalRating
+    });
+
+  if (error) {
+    return;
+  }
+
+  // Update local state
   const index = userGames.value.findIndex(g => g.id === userGame.id);
   if (index !== -1) {
     userGames.value[index] = userGame;
   } else {
-    // Avoid duplicates (though not strictly possible with index check, it's safe)
     userGames.value.push(userGame);
   }
+
   gameInput.value = '';
   games.value = [];
   showModal.value = false;
