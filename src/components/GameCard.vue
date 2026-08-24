@@ -1,0 +1,147 @@
+<template>
+  <div
+    class="game-card"
+    @click="isExpanded = !isExpanded"
+    role="button"
+    tabindex="0"
+    @keydown.enter="isExpanded = !isExpanded"
+  >
+    <!-- Header Section -->
+    <div class="flex items-center gap-4 p-3">
+      <img :src="game.background_image" :alt="game.name" class="w-16 h-16 object-cover rounded-lg" />
+
+      <span class="flex-1 font-bold text-lg truncate" :style="{ color: 'var(--container-text)' }">
+        {{ game.name }}
+      </span>
+
+      <div class="flex gap-1">
+        <div v-for="n in 5" :key="n" class="star-container-small">
+          <span class="star-half left" :class="{ filled: game.personalRating >= n - 0.5 }">★</span>
+          <span class="star-half right" :class="{ filled: game.personalRating >= n }">★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expandable Section -->
+    <div
+      class="grid transition-all duration-300 ease-in-out"
+      :class="isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+    >
+      <div class="overflow-hidden">
+        <div class="p-4 pt-0 border-t border-opacity-20 border-current" :style="{ color: 'var(--container-text)' }">
+          <p class="text-sm mb-2"><strong>Released:</strong> {{ game.released }}</p>
+          <div class="flex justify-between items-center gap-4">
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="p in game.platforms"
+                :key="p.platform.id"
+                class="px-2 py-1 text-xs bg-white bg-opacity-20 rounded"
+              >
+                {{ p.platform.name }}
+              </span>
+            </div>
+            <div class="flex gap-2">
+              <button
+                @click.stop="$emit('edit', game)"
+                class="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+              >
+                Edit Rating
+              </button>
+              <button
+                @click.stop="$emit('remove', game.id)"
+                class="px-3 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue';
+
+interface Game {
+  id: number;
+  slug: string;
+  name: string;
+  released: string;
+  updated: string;
+  background_image: string;
+  platforms: {
+    platform: {
+      id: number;
+      name: string;
+      image: string | null;
+      image_background: string;
+    };
+  }[];
+}
+
+interface UserGame extends Game {
+  personalRating: number;
+}
+
+defineProps<{
+  game: UserGame;
+}>();
+
+defineEmits(['edit', 'remove']);
+
+const isExpanded = ref(false);
+</script>
+
+<style scoped>
+.game-card {
+  background: var(--color-background-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-bottom: 1rem;
+  user-select: none;
+}
+
+.game-card:hover {
+  background: var(--color-background-mute);
+}
+
+.game-card:active {
+  transform: scale(0.99);
+}
+
+.star-container-small {
+  position: relative;
+  display: inline-block;
+  font-size: 1.25rem;
+  width: 1em;
+  height: 1.3em;
+  overflow: hidden;
+}
+
+.star-half {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  color: #ccc;
+  transition: color 0.2s;
+}
+
+.star-half.left {
+  width: 50%;
+  overflow: hidden;
+}
+
+.star-half.right {
+  clip-path: inset(0 0 0 50%);
+}
+
+.star-half.filled {
+  color: #fbbf24;
+}
+</style>
