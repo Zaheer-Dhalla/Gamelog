@@ -1,39 +1,19 @@
 @import './base.css';
 @import 'tailwindcss';
 
-body {
-  background-color: #c982ff;
-  color: var(--color-text);
-}
 
 #app {
-  padding: 2rem;
   font-weight: normal;
 }
 
-a,
-.green {
+a {
   text-decoration: none;
-  color: var(--color-text);
-  transition: 0.4s;
-  padding: 3px;
+  color: var(--link-color);
+  transition: color 0.2s ease;
 }
 
 @media (hover: hover) {
   a:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--link-hover-color);
   }
-}
-
-@media (min-width: 1024px) {
-  /* body {
-    display: flex;
-    place-items: center;
-  }
-
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  } */
 }

@@ -1,31 +1,55 @@
 <template>
-  <HeaderBar/>
+  <HeaderBar />
   <div class="landing-wrapper">
-    <main class="main-content">
-      <section class="hero-section">
-        <div class="hero-content">
-          <h1 class="hero-title">
-            Track your <span class="highlight">gaming journey</span>, <br/>
-            curate your library.
-          </h1>
-          <p class="hero-subtitle">
-            A simplistic way to organize your favorite games, rate your experiences,
-            and keep a personal record of everything you've played.
-          </p>
-          <div class="hero-actions">
-            <RouterLink to="/signup" class="btn-primary">Get Started</RouterLink>
-            <RouterLink to="/login" class="btn-secondary">Sign In</RouterLink>
-          </div>
-        </div>
+    <main class="main-content" role="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <div class="hero-content">
+            <p class="hero-badge" aria-hidden="true">
+              <span class="badge-dot" aria-hidden="true"></span>
+              Organize. Rate. Remember.
+            </p>
 
-        <div class="gallery-container">
-          <LandingGallery class="gallery-grid"/>
+            <h1 id="hero-title" class="hero-title">
+              Track your gaming journey,<br />
+              curate your library.
+            </h1>
+
+            <p class="hero-description">
+              A minimalist way to organize your favorite games, rate your experiences,
+              and keep a personal record of everything you've played.
+            </p>
+
+            <div class="hero-actions">
+              <Button rounded raised severity="contrast" as="router-link" to="/signup" label="Get started free"/>
+              <Button rounded raised severity="secondary" as="router-link" to="/login" label="Sign in"/>
+            </div>
+
+            <ul class="hero-features" aria-label="Key features">
+              <li>
+                <span class="feature-icon" aria-hidden="true">✦</span>
+                <span>Personal ratings &amp; notes</span>
+              </li>
+              <li>
+                <span class="feature-icon" aria-hidden="true">✦</span>
+                <span>Clean, private library</span>
+              </li>
+              <li>
+                <span class="feature-icon" aria-hidden="true">✦</span>
+                <span>No ads, no tracking</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <LandingGallery class="gallery" />
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="footer-section">
-      <p>© {{ new Date().getFullYear() }} Game Network. Built for gamers.</p>
+    <footer class="footer" role="contentinfo">
+      <p>&copy; {{ new Date().getFullYear() }} Gamelog. Built for gamers.</p>
     </footer>
   </div>
 </template>
@@ -33,16 +57,16 @@
 <script setup lang="ts">
 import HeaderBar from '@/components/HeaderBar.vue';
 import LandingGallery from '@/components/LandingGallery.vue';
+import Button from 'primevue/button';
 </script>
 
 <style scoped>
 .landing-wrapper {
+  background: var(--container-bg);
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 64px);
-  background: var(--color-background-soft);
+  min-height: 100vh;
   color: var(--color-text);
-  overflow: hidden;
 }
 
 .main-content {
@@ -50,102 +74,147 @@ import LandingGallery from '@/components/LandingGallery.vue';
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 2rem;
-  overflow: hidden;
+  padding: 4rem 1.5rem;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
 }
 
-.hero-section {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 4rem;
-  align-items: center;
-  max-width: 1300px;
+.hero {
   width: 100%;
 }
 
+.hero-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
 .hero-content {
-  animation: fadeInUp 0.8s ease-out;
-  text-align: left;
+  animation: fadeInUp 0.7s ease-out;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeInUp 0.7s ease-out 0.1s forwards;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--container-bg);
+  flex-shrink: 0;
 }
 
 .hero-title {
-  font-size: 3.2rem;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
   font-weight: 800;
-  line-height: 1.1;
-  margin-bottom: 1.5rem;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--color-heading);
+  margin-bottom: 1.25rem;
+  opacity: 0;
+  animation: fadeInUp 0.7s ease-out 0.2s forwards;
 }
 
-.highlight {
-  color: var(--container-bg);
-}
-
-.hero-subtitle {
-  font-size: 1.1rem;
+.hero-description {
+  font-size: 1.125rem;
+  line-height: 1.7;
   color: var(--color-text-muted);
-  margin-bottom: 2.5rem;
-  line-height: 1.6;
+  max-width: 480px;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeInUp 0.7s ease-out 0.3s forwards;
 }
 
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 3rem;
+  opacity: 0;
+  animation: fadeInUp 0.7s ease-out 0.4s forwards;
+}
+
+.hero-features {
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
-  justify-content: flex-start;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  animation: fadeInUp 0.7s ease-out 0.5s forwards;
 }
 
-.btn-primary {
-  background: var(--container-bg);
-  color: white;
-  padding: 0.75rem 2rem;
-  border-radius: 9999px;
-  font-weight: 600;
-  transition: transform 0.2s, opacity 0.2s;
-  text-decoration: none;
-}
-
-.btn-secondary {
-  background: transparent;
-  color: var(--color-text);
-  padding: 0.75rem 2rem;
-  border-radius: 9999px;
+.hero-features li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  padding: 0.5rem 0.875rem;
+  background: var(--color-background-soft);
   border: 1px solid var(--color-border);
-  font-weight: 600;
-  transition: background 0.2s;
-  text-decoration: none;
+  border-radius: 9999px;
+  transition: all 0.15s ease;
 }
 
-.btn-primary:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
-}
-
-.btn-secondary:hover {
+.hero-features li:hover {
   background: var(--color-background-mute);
+  border-color: var(--color-border-hover);
+  color: var(--color-text);
 }
 
-.gallery-container {
+.feature-icon {
+  font-size: 0.75rem;
+  color: var(--container-bg);
+  flex-shrink: 0;
+}
+
+.hero-visual {
+  animation: fadeInUp 0.8s ease-out 0.2s forwards;
+  opacity: 0;
+}
+
+.gallery {
   width: 100%;
-  max-width: 800px;
-  position: relative;
-  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-background-soft);
+  border: 1px solid var(--color-border);
 }
 
-.gallery-grid {
-  width: 100%;
-}
-
-.footer-section {
-  padding: 1rem 2rem;
+.footer {
+  padding: 2rem 1.5rem;
   text-align: center;
   border-top: 1px solid var(--color-border);
+  background: var(--color-background-soft);
+}
+
+.footer p {
+  font-size: 0.8125rem;
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  margin: 0;
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -154,32 +223,54 @@ import LandingGallery from '@/components/LandingGallery.vue';
 }
 
 @media (max-width: 1024px) {
-  .hero-section {
+  .hero-inner {
     grid-template-columns: 1fr;
+    gap: 3rem;
     text-align: center;
-    gap: 2rem;
   }
 
   .hero-content {
-    text-align: center;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .hero-description {
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .hero-actions {
     justify-content: center;
   }
 
-  .hero-title {
-    font-size: 2.5rem;
+  .hero-features {
+    justify-content: center;
   }
 
-  .landing-wrapper {
-    height: auto;
-    overflow: auto;
+  .hero-visual {
+    order: -1;
   }
 
   .main-content {
-    padding: 4rem 2rem;
+    padding: 3rem 1.5rem;
   }
 }
-</style>
 
+@media (max-width: 640px) {
+  .hero-title {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+  }
+
+  .hero-features {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-features li {
+    width: 100%;
+    max-width: 280px;
+    justify-content: center;
+  }
+
+}
+</style>

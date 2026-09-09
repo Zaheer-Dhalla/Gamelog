@@ -1,47 +1,49 @@
 <template>
     <HeaderBar/>
-    <div class="flex items-center justify-between">
-      <p class="user-greeting">Welcome back, {{ username }}</p>
-      <div class="search-wrapper">
-        <label>Search Game: </label>
-        <InputText type="text" v-model="gameInput" placeholder="Search games..." @input="searchGames"/>
-        <div v-if="loading" class="search-results">
-          <p class="p-2">Searching...</p>
-        </div>
-        <div v-else-if="games.length" class="search-results">
-          <div v-for="game in games" :key="game.id" class="search-result-item" @click="selectGame(game)">
-            <img :src="game.background_image" :alt="game.name" class="w-10 h-10 object-cover rounded" />
-            <div>
-              <p class="font-bold text-sm">{{ game.name }}</p>
-              <p class="text-xs">{{ game.released }}</p>
+    <div class="dashboard-wrapper">
+      <div class="dashboard-header">
+        <p class="user-greeting">Welcome back, {{ username }}</p>
+        <div class="search-wrapper">
+          <label>Search Game: </label>
+          <InputText type="text" v-model="gameInput" placeholder="Search games..." @input="searchGames" class="search-input"/>
+          <div v-if="loading" class="search-results">
+            <p class="p-2">Searching...</p>
+          </div>
+          <div v-else-if="games.length" class="search-results">
+            <div v-for="game in games" :key="game.id" class="search-result-item" @click="selectGame(game)">
+              <img :src="game.background_image" :alt="game.name" class="w-10 h-10 object-cover rounded" />
+              <div class="search-item-text">
+                <p class="font-bold text-sm">{{ game.name }}</p>
+                <p class="text-xs">{{ game.released }}</p>
+              </div>
             </div>
           </div>
         </div>
       </div>
+      <div class="game-container">
+        <template v-for="group in groupedGames" :key="group.rating">
+          <div class="rating-divider">
+            {{ group.rating }} Stars
+          </div>
+          <GameCard
+            v-for="game in group.games"
+            :key="game.id"
+            :game="game"
+            @edit="handleEditGame"
+            @remove="handleRemoveGame"
+          />
+        </template>
+      </div>
+      <GameRatingModal
+        v-if="showModal && selectedGame"
+        :game="selectedGame"
+        :is-open="showModal"
+        :initial-rating="selectedGame?.personalRating"
+        @close="showModal = false"
+        @confirm="saveGameToDashboard"
+      />
     </div>
-    <div class="game-container">
-      <template v-for="group in groupedGames" :key="group.rating">
-        <div class="rating-divider">
-          {{ group.rating }} Stars
-        </div>
-        <GameCard
-          v-for="game in group.games"
-          :key="game.id"
-          :game="game"
-          @edit="handleEditGame"
-          @remove="handleRemoveGame"
-        />
-      </template>
-    </div>
-    <GameRatingModal
-      v-if="showModal && selectedGame"
-      :game="selectedGame"
-      :is-open="showModal"
-      :initial-rating="selectedGame?.personalRating"
-      @close="showModal = false"
-      @confirm="saveGameToDashboard"
-    />
-  </template>
+</template>
 
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue';
@@ -211,44 +213,50 @@ async function saveGameToDashboard(userGame: UserGame) {
 }
 </script>
 
-<style>
-  .game-container {
-    border: 2px solid var(--color-border);
-    border-radius: 15px;
-    height: 70vh;
-    background: var(--container-bg);
-    color: var(--container-text);
-    overflow-y: auto;
-    padding: 20px;
-    margin-top: 10px;
+<style scoped>
+  .dashboard-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    background-color: var(--color-page-bg);
+    min-height: 100vh;
   }
-  .rating-divider {
+
+  .dashboard-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 20px 0 10px 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
-  .rating-divider::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-  }
+
   .user-greeting {
-    font-size: x-large;
-    color: var(--color-text-on-primary);
+    font-size: 1.875rem;
+    font-weight: 800;
+    color: var(--color-heading);
+    margin: 0;
   }
+
   .search-wrapper {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
+
   .search-wrapper label {
-    color: var(--color-text-on-primary);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
+
+  .search-input {
+    border-radius: 10px !important;
+  }
+
   .search-results {
     position: absolute;
     top: 100%;
@@ -258,22 +266,67 @@ async function saveGameToDashboard(userGame: UserGame) {
     overflow-y: auto;
     background: var(--color-background);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     z-index: 100;
+    margin-top: 0.5rem;
   }
+
   .search-result-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 12px;
+    padding: 10px 14px;
     cursor: pointer;
-    color: inherit;
+    color: var(--color-text);
+    transition: background 0.15s ease;
   }
+
   .search-result-item:hover {
     background: var(--color-background-soft);
   }
-  .search-result-item .text-xs {
+
+  .search-item-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .search-item-text .text-xs {
     color: var(--color-text-muted);
+  }
+
+  .game-container {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    min-height: 60vh;
+    background: var(--container-bg);
+    color: var(--container-text);
+    overflow-y: auto;
+    padding: 2rem;
+    transition: all 0.3s ease;
+  }
+
+  .rating-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2rem 0 1rem 0;
+    color: var(--container-text);
+    opacity: 0.7;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .rating-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, var(--container-text) 20%, transparent);
+  }
+
+  .rating-divider:first-of-type {
+    margin-top: 0;
   }
 </style>
