@@ -54,7 +54,7 @@ async function logout(): Promise<void> {
 }
 
 .header-inner {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 1.5rem;
   height: 64px;

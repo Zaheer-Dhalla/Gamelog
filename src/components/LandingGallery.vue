@@ -1,49 +1,64 @@
 <template>
-  <div class="gallery-wrapper">
-    <Galleria
-      :value="images"
-      :numVisible="5"
-      :showThumbnails="false"
-      :showIndicators="true"
-      :circular="true"
-      :autoPlay="true"
-      :transitionInterval="8000"
-      class="gallery"
-      containerStyle="width: 100%;"
-      contentStyle="height: 380px;"
-    >
-      <template #item="slotProps">
-        <div class="gallery-slide">
+  <div class="gallery-container">
+    <div class="gallery-viewport">
+      <div
+        class="gallery-track"
+        :style="{ transform: `translateX(-${currentIndex * 100}%)` }"
+      >
+        <div
+          v-for="(image, index) in images"
+          :key="index"
+          class="gallery-slide"
+        >
           <img
-            :key="slotProps.item.itemImageSrc"
-            :src="slotProps.item.itemImageSrc"
-            :alt="slotProps.item.alt"
+            :src="image.itemImageSrc"
+            :alt="image.alt"
             class="gallery-img"
             loading="lazy"
           />
           <div class="slide-overlay">
-            <span class="slide-title">{{ slotProps.item.title }}</span>
+            <div class="overlay-content">
+              <span class="slide-category">Featured Title</span>
+              <h3 class="slide-title">{{ image.title }}</h3>
+            </div>
           </div>
         </div>
-      </template>
+      </div>
 
-      <template #indicator="slotProps">
+      <div class="gallery-controls">
         <button
-          :class="['indicator', { active: slotProps.index === slotProps.activeIndex }]"
-          @click="slotProps.navigate(slotProps.index)"
-          :aria-label="`View ${images[slotProps.index]?.title}`"
-          :aria-current="slotProps.index === slotProps.activeIndex ? 'true' : 'false'"
+          @click="prev"
+          class="nav-btn prev"
+          aria-label="Previous slide"
         >
-          <span class="indicator-dot" aria-hidden="true"></span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </button>
-      </template>
-    </Galleria>
+        <button
+          @click="next"
+          class="nav-btn next"
+          aria-label="Next slide"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="gallery-footer">
+        <div class="gallery-indicators">
+          <button
+            v-for="(_, index) in images"
+            :key="index"
+            @click="goTo(index)"
+            :class="['indicator', { active: currentIndex === index }]"
+            :aria-label="`Go to slide ${index + 1}`"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
-<script setup lang='ts'>
-import Galleria from 'primevue/galleria';
-import { ref } from 'vue';
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
 import ds3 from '@/assets/photos/landing-gallery/ds3.jpg';
 import ratchet from '@/assets/photos/landing-gallery/ratchet.jpg';
 import hollowKnight from '@/assets/photos/landing-gallery/silksong.png';
@@ -71,34 +86,64 @@ const images = ref([
     title: 'Super Smash Ultimate'
   }
 ]);
+
+const currentIndex = ref(0);
+let timer: ReturnType<typeof setInterval>;
+
+function next() {
+  currentIndex.value = (currentIndex.value + 1) % images.value.length;
+}
+
+function prev() {
+  currentIndex.value = (currentIndex.value - 1 + images.value.length) % images.value.length;
+}
+
+function goTo(index: number) {
+  currentIndex.value = index;
+}
+
+onMounted(() => {
+  timer = setInterval(next, 5000);
+});
+
+onUnmounted(() => {
+  clearInterval(timer);
+});
 </script>
 
 <style scoped>
-.gallery-wrapper {
+.gallery-container {
   width: 100%;
-  border-radius: 16px;
+  position: relative;
+  /* Larger, more immersive height */
+  height: 440px;
+  border-radius: 24px;
   overflow: hidden;
   background: var(--color-background-soft);
   border: 1px solid var(--color-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  transition: transform 0.4s cubic-bezier(0.2, 0, 0.2, 1);
 }
 
-.gallery :deep(.p-galleria) {
-  background: transparent;
-  border: none;
+.gallery-viewport {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
 }
 
-.gallery :deep(.p-galleria-content) {
-  background: transparent;
-}
-
-.gallery :deep(.p-galleria-item) {
-  background: transparent;
+.gallery-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
 }
 
 .gallery-slide {
-  position: relative;
-  width: 100%;
+  min-width: 100%;
   height: 100%;
+  position: relative;
   overflow: hidden;
 }
 
@@ -106,72 +151,142 @@ const images = ref([
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s ease;
+  transition: transform 1.2s cubic-bezier(0.2, 0, 0.2, 1);
 }
 
-.gallery :deep(.p-galleria-item-active) .gallery-img {
-  transform: scale(1.02);
+/* Cinematic zoom effect for the active slide */
+.gallery-slide:nth-child(v-bind(currentIndex + 1)) .gallery-img {
+  transform: scale(1.08);
 }
 
 .slide-overlay {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 1.5rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+  inset: 0;
+  padding: 2.5rem;
+  display: flex;
+  align-items: flex-end;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.3) 30%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.overlay-content {
+  animation: fadeInUp 0.6s ease-out forwards;
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+
+.slide-category {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 0.5rem;
 }
 
 .slide-title {
-  display: block;
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: 800;
   color: white;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-.gallery :deep(.p-galleria-indicators) {
-  bottom: 1rem;
-  padding: 0;
-  gap: 0.5rem;
+.gallery-controls {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  z-index: 10;
+  pointer-events: none;
 }
 
-.indicator {
+.nav-btn {
+  pointer-events: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  color: white;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.gallery-footer {
+  position: absolute;
+  bottom: 2rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 10;
+}
+
+.nav-btn:hover {
+  background: rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.gallery-indicators {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.indicator {
   width: 32px;
-  height: 8px;
-  padding: 0;
-  background: transparent;
+  height: 4px;
+  border-radius: 2px;
   border: none;
+  background: rgba(255, 255, 255, 0.3);
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.15s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.indicator-dot {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-text) 40%, transparent);
-  transition: all 0.15s ease;
+.indicator.active {
+  background: white;
+  width: 48px;
 }
 
-.indicator:hover .indicator-dot {
-  background: var(--color-text);
-  transform: scale(1.1);
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.indicator.active .indicator-dot {
-  background: var(--container-bg);
-  width: 24px;
-  border-radius: 9999px;
-}
-
-.indicator:focus-visible {
-  outline: 2px solid var(--container-bg);
-  outline-offset: 2px;
+@media (max-width: 768px) {
+  .gallery-container {
+    height: 400px;
+  }
+  .slide-title {
+    font-size: 1.5rem;
+  }
+  .nav-btn {
+    display: none;
+  }
+  .gallery-nav {
+    justify-content: center;
+  }
 }
 </style>

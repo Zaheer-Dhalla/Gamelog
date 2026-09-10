@@ -234,7 +234,7 @@ async function saveGameToDashboard(userGame: UserGame) {
 
 <style scoped>
   .dashboard-wrapper {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
     display: flex;
