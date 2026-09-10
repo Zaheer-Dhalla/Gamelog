@@ -1,7 +1,9 @@
 @import './base.css';
 @import 'tailwindcss';
 
-
+body {
+  background-color: rgb(166, 251, 230);
+}
 #app {
   font-weight: normal;
 }

@@ -1,5 +1,5 @@
 <template>
-  <HeaderBar />
+  <!-- <HeaderBar /> -->
   <div class="landing-wrapper">
     <main class="main-content" role="main">
       <section class="hero" aria-labelledby="hero-title">
@@ -21,8 +21,8 @@
             </p>
 
             <div class="hero-actions">
-              <Button rounded raised severity="contrast" as="router-link" to="/signup" label="Get started free"/>
-              <Button rounded raised severity="secondary" as="router-link" to="/login" label="Sign in"/>
+              <Button class="landing-btn" rounded raised severity="contrast" as="router-link" to="/signup" label="Get started free"/>
+              <Button class="landing-btn" rounded raised severity="secondary" as="router-link" to="/login" label="Sign in"/>
             </div>
 
             <ul class="hero-features" aria-label="Key features">
@@ -55,7 +55,6 @@
 </template>
 
 <script setup lang="ts">
-import HeaderBar from '@/components/HeaderBar.vue';
 import LandingGallery from '@/components/LandingGallery.vue';
 import Button from 'primevue/button';
 </script>
@@ -68,7 +67,9 @@ import Button from 'primevue/button';
   min-height: 100vh;
   color: var(--color-text);
 }
-
+.landing-btn {
+  padding-inline: 25px;
+}
 .main-content {
   flex: 1;
   display: flex;

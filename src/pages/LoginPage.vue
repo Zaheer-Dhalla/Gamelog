@@ -1,6 +1,6 @@
 <template>
     <div class="page-wrapper">
-        <div class="input-container p-8 md:p-12 shadow-sm rounded-2xl w-full max-w-md mx-auto flex flex-col gap-8">
+        <form @submit.prevent="login" class="input-container p-8 md:p-12 shadow-sm rounded-2xl w-full max-w-md mx-auto flex flex-col gap-8">
             <div class="flex flex-col items-center gap-4">
                 <div class="flex flex-col items-center gap-2">
                     <div class="text-2xl font-semibold leading-tight text-center">Welcome Back</div>
@@ -28,13 +28,13 @@
                     <a class="font-medium cursor-pointer">Forgot your password?</a>
                 </div>
             </div>
-            <Button :loading="loading" @click="login" label="Sign In" :disabled="!isDataEntered" icon="pi pi-user" class="w-full py-2 rounded-lg flex justify-center items-center gap-2">
+            <Button type="submit" :loading="loading" label="Sign In" :disabled="!isDataEntered" icon="pi pi-user" class="w-full py-2 rounded-lg flex justify-center items-center gap-2">
                 <template #icon>
                     <i class="pi pi-user text-base! leading-normal!" />
                 </template>
             </Button>
             <p class="login-error">{{ loginError }}</p>
-        </div>
+        </form>
     </div>
 </template>
 <script lang="ts" setup>
