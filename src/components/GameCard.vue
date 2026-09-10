@@ -35,7 +35,7 @@
               <span
                 v-for="p in game.platforms"
                 :key="p.platform.id"
-                class="px-2 py-1 text-xs bg-white bg-opacity-20 rounded"
+                class="platform-tag"
               >
                 {{ p.platform.name }}
               </span>
@@ -111,6 +111,15 @@ const isExpanded = ref(false);
 
 .game-card:active {
   transform: scale(0.99);
+}
+
+.platform-tag {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 0.25rem;
+  background: var(--color-background-mute);
+  color: var(--container-text);
+  border: 1px solid var(--color-border);
 }
 
 .star-container-small {

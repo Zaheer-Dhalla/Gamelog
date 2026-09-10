@@ -75,7 +75,6 @@ interface UserGame extends Game {
   // maybe add more personal fields later (comments, tags, etc)
 }
 
-const gamesApi = import.meta.env.VITE_RAWG_API_KEY;
 const username = ref('');
 const gameInput = ref('');
 const games = ref<Game[]>([]);
@@ -134,10 +133,15 @@ async function searchGames() {
     }
 
     loading.value = true;
-    const response = await fetch(
-      `https://api.rawg.io/api/games?key=${gamesApi}&search=${gameInput.value}&page_size=10`
-    );
-    const data = await response.json();
+    const { data, error } = await supabase.functions.invoke('search-games', {
+      body: { search: gameInput.value }
+    });
+
+    if (error) {
+      loading.value = false;
+      return;
+    }
+
     games.value = data.results;
     loading.value = false;
   }, 1000);
