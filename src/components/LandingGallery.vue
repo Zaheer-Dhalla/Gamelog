@@ -1,5 +1,5 @@
 <template>
-  <div class="gallery-container">
+  <section class="gallery-container" aria-roledescription="carousel" aria-label="Featured Games">
     <div class="gallery-viewport">
       <div
         class="gallery-track"
@@ -53,8 +53,21 @@
           />
         </div>
       </div>
+
+      <button
+        @click="toggleAutoPlay"
+        class="pause-play-btn"
+        :aria-label="isAutoPlaying ? 'Pause gallery' : 'Play gallery'"
+      >
+        <span v-if="isAutoPlaying">Pause</span>
+        <span v-else>Play</span>
+      </button>
+
+      <div class="sr-only" aria-live="polite">
+        Slide {{ currentIndex + 1 }} of {{ images.length }}
+      </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -88,7 +101,8 @@ const images = ref([
 ]);
 
 const currentIndex = ref(0);
-let timer: ReturnType<typeof setInterval>;
+const isAutoPlaying = ref(true);
+let timer: ReturnType<typeof setInterval> | null = null;
 
 function next() {
   currentIndex.value = (currentIndex.value + 1) % images.value.length;
@@ -102,12 +116,33 @@ function goTo(index: number) {
   currentIndex.value = index;
 }
 
-onMounted(() => {
+function toggleAutoPlay() {
+  isAutoPlaying.value = !isAutoPlaying.value;
+  if (isAutoPlaying.value) {
+    startTimer();
+  } else {
+    stopTimer();
+  }
+}
+
+function startTimer() {
+  stopTimer();
   timer = setInterval(next, 5000);
+}
+
+function stopTimer() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}
+
+onMounted(() => {
+  startTimer();
 });
 
 onUnmounted(() => {
-  clearInterval(timer);
+  stopTimer();
 });
 </script>
 
@@ -242,6 +277,40 @@ onUnmounted(() => {
   background: rgba(0, 0, 0, 0.6);
   border-color: rgba(255, 255, 255, 0.5);
   transform: scale(1.05);
+}
+
+.pause-play-btn {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  cursor: pointer;
+  z-index: 11;
+  transition: all 0.2s ease;
+}
+
+.pause-play-btn:hover {
+  background: rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .gallery-indicators {

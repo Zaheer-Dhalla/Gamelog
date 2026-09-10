@@ -117,45 +117,51 @@ async function logout(): Promise<void> {
   align-items: center;
   justify-content: center;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
+  padding: 0.6rem 1.25rem;
+  border-radius: 9999px;
   text-decoration: none;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   background: transparent;
   color: var(--color-text);
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--container-bg);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--container-bg);
 }
 
 .btn-ghost {
-  padding: 0.5rem 1rem;
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-text);
 }
 
 .btn-ghost:hover {
   background: var(--color-background-mute);
+  border-color: var(--color-border-hover);
   color: var(--color-heading);
+  transform: translateY(-1px);
 }
 
 .btn-primary {
   background: var(--container-bg);
   color: var(--container-text);
-  font-weight: 600;
-  padding: 0.5rem 1.25rem;
+  border-color: var(--container-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--container-bg) 40%, transparent);
+  filter: brightness(1.1);
 }
 
 .btn-primary:active {
   transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 </style>
