@@ -2,7 +2,7 @@
 :root {
   --vt-c-white: #ffffff;
   --vt-c-white-soft: #f8f8f8;
-  --vt-c-white-mute: #f2f2f2;
+  --vt-c-green-mute: #8cffd3;
 
   --vt-c-black: #181818;
   --vt-c-black-soft: #222222;
@@ -23,9 +23,9 @@
 
 /* semantic color variables for this project */
 :root {
-  --color-background: var(--vt-c-white);
+  --color-background: #fbf8ff;
   --color-background-soft: var(--vt-c-white-soft);
-  --color-background-mute: var(--vt-c-white-mute);
+  --color-background-mute: var(--vt-c-green-mute);
 
   --color-border: var(--vt-c-divider-light-2);
   --color-border-hover: var(--vt-c-divider-light-1);
@@ -37,15 +37,14 @@
   --color-error: #900;
   --container-bg: #e6bfff;
   --container-text: #000;
+  --color-page-bg: #fbf8ff;
   --link-color: #0066cc;
   --link-hover-color: #0052a3;
-
-  --section-gap: 160px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: var(--vt-c-black);
+    --color-background: #1a1625;
     --color-background-soft: var(--vt-c-black-soft);
     --color-background-mute: var(--vt-c-black-mute);
 
@@ -59,6 +58,7 @@
     --color-error: #900;
     --container-bg: #6a0dad;
     --container-text: #fff;
+    --color-page-bg: #1a1625;
     --link-color: #fff;
     --link-hover-color: #e6f0ff;
   }

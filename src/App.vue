@@ -1,4 +1,5 @@
 <template>
+  <HeaderBar />
   <RouterView/>
 </template>
 
@@ -6,7 +7,7 @@
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { supabase } from '@/supabase';
-
+import HeaderBar from '@/components/HeaderBar.vue';
 const router = useRouter();
 
 onMounted(() => {

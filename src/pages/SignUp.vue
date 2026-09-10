@@ -1,6 +1,6 @@
 <template>
-    <div>
-        <div class="input-container p-8 md:p-12 shadow-sm rounded-2xl w-full max-w-md mx-auto flex flex-col gap-8">
+    <div class="page-wrapper">
+        <form @submit.prevent="signUp" class="input-container p-8 md:p-12 shadow-sm rounded-2xl w-full max-w-md mx-auto flex flex-col gap-8">
             <div class="flex flex-col items-center gap-4">
                 <div class="flex flex-col items-center gap-2">
                     <div class="text-2xl font-semibold leading-tight text-center">Create Your Account</div>
@@ -25,13 +25,13 @@
                     <p class="failed-sign-up">{{ signUpError }}</p>
                 </div>
             </div>
-            
-            <Button :disabled="!isDataEntered" label="Create Account" :loading="loading" @click="signUp" icon="pi pi-user" class="w-full py-2 rounded-lg flex justify-center items-center gap-2">
+
+            <Button type="submit" :disabled="!isDataEntered" label="Create Account" :loading="loading" icon="pi pi-user" class="w-full py-2 rounded-lg flex justify-center items-center gap-2">
                 <template #icon>
                     <i class="pi pi-user text-base! leading-normal!" />
                 </template>
             </Button>
-        </div>
+        </form>
     </div>
 </template>
 <script lang="ts" setup>
@@ -152,6 +152,14 @@ async function signUp() {
 }
 </script>
 <style scoped>
+    .page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-page-bg);
+        padding: 1.5rem;
+    }
     .input-container {
         background-color: var(--container-bg);
         color: var(--container-text);
