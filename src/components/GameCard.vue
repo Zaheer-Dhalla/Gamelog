@@ -153,6 +153,7 @@ const isExpanded = ref(false);
 }
 
 .star-half.filled {
-  color: #fbbf24;
+  color: #f59e0b;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
 }
 </style>

@@ -24,20 +24,29 @@
             v-for="star in 5"
             :key="star"
             class="star-container"
+            @mouseleave="handleMouseLeave"
           >
             <!-- Left half of the star -->
             <button
               class="half-star left"
-              :class="{ filled: rating >= star - 0.5 }"
+              :class="{
+                filled: rating >= star - 0.5,
+                hovered: rating < star - 0.5 && hoverRating >= star - 0.5
+              }"
               @click="setRating(star - 0.5)"
+              @mouseenter="handleMouseEnter(star - 0.5)"
               :aria-label="`Set rating to ${star - 0.5} stars`"
               :aria-pressed="rating === star - 0.5"
             >★</button>
             <!-- Right half of the star -->
             <button
               class="half-star right"
-              :class="{ filled: rating >= star }"
+              :class="{
+                filled: rating >= star,
+                hovered: rating < star && hoverRating >= star
+              }"
               @click="setRating(star)"
+              @mouseenter="handleMouseEnter(star)"
               :aria-label="`Set rating to ${star} stars`"
               :aria-pressed="rating === star"
             >★</button>
@@ -78,6 +87,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['close', 'confirm']);
 const rating = ref(props.initialRating || 0);
+const hoverRating = ref(0);
 const modalRef = ref<HTMLElement | null>(null);
 
 watch(() => props.isOpen, async(open) => {
@@ -89,6 +99,14 @@ watch(() => props.isOpen, async(open) => {
 
 function setRating(val: number) {
   rating.value = val;
+}
+
+function handleMouseEnter(val: number) {
+  hoverRating.value = val;
+}
+
+function handleMouseLeave() {
+  hoverRating.value = 0;
 }
 
 function confirmRating() {
@@ -222,9 +240,19 @@ function handleKeyDown(e: KeyboardEvent) {
   left: 0;
   width: 100%;
   height: 100%;
-  color: #ccc;
-  transition: color 0.2s;
+  color: rgba(200, 200, 200, 0.3);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
+}
+
+.half-star:active {
+  transform: scale(0.92);
+}
+
+.half-star.hovered {
+  transform: scale(1.1);
+  color: #fcd34d;
+  text-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
 }
 
 .half-star.left {
@@ -239,7 +267,8 @@ function handleKeyDown(e: KeyboardEvent) {
 }
 
 .half-star.filled {
-  color: #fbbf24; /* gold-400 */
+  color: #f59e0b;
+  text-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
 }
 
 .current-rating {
