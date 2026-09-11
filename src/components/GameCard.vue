@@ -4,6 +4,7 @@
     @click="isExpanded = !isExpanded"
     role="button"
     tabindex="0"
+    :aria-expanded="isExpanded"
     @keydown.enter="isExpanded = !isExpanded"
   >
     <!-- Header Section -->
@@ -14,8 +15,8 @@
         {{ game.name }}
       </span>
 
-      <div class="flex gap-1">
-        <div v-for="n in 5" :key="n" class="star-container-small">
+      <div class="flex gap-1" :aria-label="`Rating: ${game.personalRating} out of 5 stars`" role="img">
+        <div v-for="n in 5" :key="n" class="star-container-small" aria-hidden="true">
           <span class="star-half left" :class="{ filled: game.personalRating >= n - 0.5 }">★</span>
           <span class="star-half right" :class="{ filled: game.personalRating >= n }">★</span>
         </div>
@@ -26,6 +27,7 @@
     <div
       class="grid transition-all duration-300 ease-in-out"
       :class="isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+      :style="{ visibility: isExpanded ? 'visible' : 'hidden' }"
     >
       <div class="overflow-hidden">
         <div class="p-4 pt-0 border-t border-opacity-20 border-current" :style="{ color: 'var(--container-text)' }">
@@ -133,10 +135,7 @@ const isExpanded = ref(false);
 
 .star-half {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   color: #ccc;
   transition: color 0.2s;
 }
@@ -151,6 +150,7 @@ const isExpanded = ref(false);
 }
 
 .star-half.filled {
-  color: #fbbf24;
+  color: #f59e0b;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
 }
 </style>

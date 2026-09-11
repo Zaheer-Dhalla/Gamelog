@@ -2,9 +2,9 @@
   <div class="my-games-view">
     <div class="game-container">
       <template v-for="group in groupedGames" :key="group.rating">
-        <div class="rating-divider">
+        <h3 class="rating-divider">
           {{ group.rating }} Stars
-        </div>
+        </h3>
         <GameCard
           v-for="game in group.games"
           :key="game.id"
