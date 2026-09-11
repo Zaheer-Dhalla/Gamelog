@@ -193,10 +193,6 @@ import Button from 'primevue/button';
 
 .gallery {
   width: 100%;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--color-background-soft);
-  border: 1px solid var(--color-border);
 }
 
 .footer {

@@ -145,10 +145,7 @@ function handleKeyDown(e: KeyboardEvent) {
 <style scoped>
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: rgba(0, 0, 0, 0.7);
   display: flex;
   justify-content: center;
@@ -236,10 +233,7 @@ function handleKeyDown(e: KeyboardEvent) {
   font: inherit;
   cursor: pointer;
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   color: rgba(200, 200, 200, 0.3);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;

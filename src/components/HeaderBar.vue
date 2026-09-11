@@ -135,7 +135,6 @@ async function logout(): Promise<void> {
 }
 
 .btn-ghost {
-  background: transparent;
   border-color: var(--color-border);
   color: var(--color-text);
 }

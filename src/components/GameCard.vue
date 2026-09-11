@@ -135,10 +135,7 @@ const isExpanded = ref(false);
 
 .star-half {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   color: #ccc;
   transition: color 0.2s;
 }
