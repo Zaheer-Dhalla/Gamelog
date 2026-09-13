@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { supabase } from '@/supabase';
+import { authStore } from '@/store/auth';
 import LandingPage from '@/pages/LandingPage.vue';
 import SignUp from '@/pages/SignUp.vue';
 import Login from '@/pages/LoginPage.vue';
@@ -17,8 +17,11 @@ const router = createRouter({
 
 // Navigation Guard
 router.beforeEach(async(to) => {
-  const { data } = await supabase.auth.getSession();
-  const isLoggedIn = !!data.session;
+  if (authStore.isInitializing) {
+    await authStore.initialize();
+  }
+
+  const isLoggedIn = authStore.isLoggedIn;
   const protectedRoutes = ['/dashboard'];
   const authRoutes = ['/login', '/signup', '/'];
 

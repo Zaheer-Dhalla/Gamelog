@@ -1,18 +1,22 @@
-<template>
+
+        <template>
   <header class="header">
     <nav class="header-inner" aria-label="Main navigation">
       <RouterLink to="/" class="logo" aria-label="Gamelog home">
         <img src="@/assets/images/GamelogLogo.png" alt="Gamelog Logo" class="logo-img" />
         <span class="logo-text">Gamelog</span>
       </RouterLink>
-
       <div class="header-actions">
-        <div v-if="!isLoggedIn" class="auth-group">
+        <div v-if="!authStore.isLoggedIn" class="auth-group">
           <RouterLink to="/login" class="btn btn-ghost">Log in</RouterLink>
           <RouterLink to="/signup" class="btn btn-primary">Get started</RouterLink>
         </div>
         <div v-else class="user-group">
-          <button @click="logout" class="btn btn-ghost">Log out</button>
+          <ProfileMenu
+          :username="authStore.username"
+          :email="authStore.email"
+          @action="handleProfileAction"
+        />
         </div>
       </div>
     </nav>
@@ -20,25 +24,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { supabase } from '@/supabase';
 import { useRouter } from 'vue-router';
+import { supabase } from '@/supabase';
+import ProfileMenu from '@/components/ProfileMenu.vue';
+import { authStore } from '@/store/auth';
 
 const router = useRouter();
-const isLoggedIn = ref(false);
 
-onMounted(async() => {
-  const { data } = await supabase.auth.getSession();
-  isLoggedIn.value = !!data.session;
-
-  supabase.auth.onAuthStateChange((_event, session) => {
-    isLoggedIn.value = !!session;
-  });
-});
-
-async function logout(): Promise<void> {
-  await supabase.auth.signOut();
-  router.push('/');
+async function handleProfileAction(action: 'edit' | 'logout'): Promise<void> {
+  if (action === 'logout') {
+    await supabase.auth.signOut();
+    router.push('/');
+  } else if (action === 'edit') {
+    router.push('/profile/edit');
+  }
 }
 </script>
 
