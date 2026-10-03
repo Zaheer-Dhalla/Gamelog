@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 
 interface Props {
   username: string;
@@ -68,7 +68,7 @@ const props = defineProps<Props>();
 const emit = defineEmits(['action']);
 
 const isOpen = ref(false);
-const avatarUrl = props.avatarUrl;
+const avatarUrl = computed(() => props.avatarUrl);
 
 function toggleMenu() {
   isOpen.value = !isOpen.value;

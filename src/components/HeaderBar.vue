@@ -15,6 +15,7 @@
           <ProfileMenu
           :username="authStore.username"
           :email="authStore.email"
+          :avatar-url="authStore.avatarUrl"
           @action="handleProfileAction"
         />
         </div>

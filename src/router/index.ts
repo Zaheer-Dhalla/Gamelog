@@ -4,6 +4,7 @@ import LandingPage from '@/pages/LandingPage.vue';
 import SignUp from '@/pages/SignUp.vue';
 import Login from '@/pages/LoginPage.vue';
 import Dashboard from '@/pages/DashboardPage.vue';
+import EditProfilePage from '@/pages/EditProfilePage.vue';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,6 +13,7 @@ const router = createRouter({
     { path: '/signup', component: SignUp },
     { path: '/login', component: Login },
     { path: '/dashboard', component: Dashboard },
+    { path: '/profile/edit', component: EditProfilePage },
   ]
 });
 
@@ -22,7 +24,7 @@ router.beforeEach(async(to) => {
   }
 
   const isLoggedIn = authStore.isLoggedIn;
-  const protectedRoutes = ['/dashboard'];
+  const protectedRoutes = ['/dashboard', '/profile/edit'];
   const authRoutes = ['/login', '/signup', '/'];
 
   if (protectedRoutes.includes(to.path) && !isLoggedIn) {
