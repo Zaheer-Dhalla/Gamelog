@@ -40,4 +40,5 @@ __screenshots__/
 
 .env
 
+.claude/*
 CLAUDE.md

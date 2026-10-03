@@ -1,8 +1,11 @@
 <template>
-    <div class="dashboard-wrapper">
+    <div v-if="isDataLoading" class="dashboard-loader">
+      <div class="loader-spinner"></div>
+    </div>
+    <div v-else class="dashboard-wrapper">
       <div class="dashboard-header">
         <div class="greeting-section">
-          <p class="user-greeting">Welcome back, {{ username }}</p>
+          <p class="user-greeting">Welcome back, {{ authStore.username }}</p>
           <div class="tab-switcher">
             <button
               :class="['tab-btn', { active: activeTab === 'my-games' }]"
@@ -62,6 +65,7 @@
 import { ref, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { supabase } from '@/supabase';
+import { authStore } from '@/store/auth';
 import GameRatingModal from '@/components/GameRatingModal.vue';
 import InputText from 'primevue/inputtext';
 import MyGamesView from '@/components/MyGamesView.vue';
@@ -83,7 +87,6 @@ interface UserGame extends Game {
   personalRating: number;
 }
 
-const username = ref('');
 const gameInput = ref('');
 const games = ref<Game[]>([]);
 const loading = ref(false);
@@ -91,6 +94,7 @@ const showModal = ref(false);
 const selectedGame = ref<UserGame | Game | null>(null);
 const activeTab = ref('my-games');
 const userGames = ref<UserGame[]>([]);
+const isDataLoading = ref(true);
 
 const CACHE_KEY = 'gamelog_user_games';
 
@@ -104,9 +108,8 @@ watch(() => route.query.tab, (newTab) => {
 }, { immediate: true });
 
 async function fetchUserGames() {
-  const { data: userData } = await supabase.auth.getUser();
-  const user = userData.user;
-  if (!user) return;
+  const userId = authStore.userId;
+  if (!userId) return;
 
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
@@ -116,7 +119,7 @@ async function fetchUserGames() {
   const { data: gamesData, error } = await supabase
     .from('user_games')
     .select('*')
-    .eq('user_id', user.id);
+    .eq('user_id', userId);
 
   if (!error && gamesData) {
     const games = gamesData.map(row => ({
@@ -130,9 +133,8 @@ async function fetchUserGames() {
 }
 
 onMounted(async() => {
-  const { data: userData } = await supabase.auth.getUser();
-  username.value = userData.user?.user_metadata?.username;
   await fetchUserGames();
+  isDataLoading.value = false;
 });
 
 let debounceTimer: ReturnType<typeof setTimeout>;
@@ -242,6 +244,29 @@ async function saveGameToDashboard(userGame: UserGame) {
     gap: 2rem;
     background-color: var(--color-page-bg);
     min-height: 100vh;
+  }
+
+  .dashboard-loader {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-background);
+    z-index: 9999;
+  }
+
+  .loader-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--container-bg);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
   }
 
   .dashboard-header {

@@ -45,6 +45,7 @@ import Password from 'primevue/password';
 import { supabase } from '@/supabase';
 import { useRouter } from 'vue-router';
 import { ref, computed } from 'vue';
+import { authStore } from '@/store/auth';
 
 const user = ref('');
 const password = ref('');
@@ -86,6 +87,7 @@ async function login() {
     loginError.value = 'Invalid credentials';
     throw(err);
   } else {
+    await authStore.initialize();
     router.push('/dashboard');
   }
   loading.value = false;

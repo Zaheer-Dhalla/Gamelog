@@ -1,26 +1,40 @@
 <template>
-  <HeaderBar />
-  <RouterView/>
+  <div v-if="authStore.isInitializing" class="app-loader">
+    <div class="loader-spinner"></div>
+  </div>
+  <template v-else>
+    <HeaderBar />
+    <RouterView/>
+  </template>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { supabase } from '@/supabase';
+import { authStore } from '@/store/auth';
 import HeaderBar from '@/components/HeaderBar.vue';
-const router = useRouter();
 
-onMounted(() => {
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') {
-      if (router.currentRoute.value.path === '/dashboard') {
-        router.push('/login');
-      }
-    }
-  });
-});
 </script>
 
 <style scoped>
+.app-loader {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  z-index: 9999;
+}
 
+.loader-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--container-bg);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 </style>
