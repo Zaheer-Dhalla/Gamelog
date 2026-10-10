@@ -44,7 +44,7 @@ const emit = defineEmits(['edit', 'remove']);
 const groupedGames = computed(() => {
   const groups: Record<number, UserGame[]> = {};
   props.userGames.forEach(game => {
-    const groupRating = Math.floor(game.personalRating);
+    const groupRating = game.personalRating;
     if (!groups[groupRating]) {
       groups[groupRating] = [];
     }
@@ -53,7 +53,7 @@ const groupedGames = computed(() => {
 
   return Object.entries(groups)
     .map(([rating, games]) => ({
-      rating: parseInt(rating),
+      rating: Number (rating),
       games: [...games].sort((a, b) => b.personalRating - a.personalRating)
     }))
     .sort((a, b) => b.rating - a.rating);
