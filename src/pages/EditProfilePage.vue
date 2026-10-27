@@ -77,6 +77,7 @@ import InputText from 'primevue/inputtext';
 import Password from 'primevue/password';
 import { supabase } from '@/supabase';
 import { authStore } from '@/store/auth';
+import { getErrorMessage } from '@/utils/errors';
 
 const router = useRouter();
 
@@ -127,8 +128,8 @@ async function fetchProfile() {
       username.value = data.username;
       avatarUrl.value = data.avatar_url || '';
     }
-  } catch (err: any) {
-    errorMessage.value = 'Error fetching profile: ' + err.message;
+  } catch (err) {
+    errorMessage.value = 'Error fetching profile: ' + getErrorMessage(err);
   }
 }
 
@@ -180,8 +181,8 @@ async function saveProfile() {
     await authStore.refreshProfile();
 
     router.push('/dashboard');
-  } catch (err: any) {
-    errorMessage.value = err.message || 'An unexpected error occurred';
+  } catch (err) {
+    errorMessage.value = getErrorMessage(err) || 'An unexpected error occurred';
   } finally {
     loading.value = false;
   }
