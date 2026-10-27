@@ -21,9 +21,11 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="search-section">
         <div class="search-wrapper">
-          <label>Search Game: </label>
-          <InputText type="text" v-model="gameInput" placeholder="Search games..." @input="searchGames" class="search-input"/>
+          <InputText type="text" v-model="gameInput" placeholder="Search for a game to add to your library..." @input="searchGames" class="search-input"/>
           <div v-if="loading" class="search-results">
             <p class="p-2">Searching...</p>
           </div>
@@ -318,28 +320,34 @@ async function saveGameToDashboard(userGame: UserGame) {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
 
+  .search-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
   .search-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  .search-wrapper label {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
+    width: 100%;
+    max-width: 600px;
   }
 
   .search-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
     border-radius: 10px !important;
   }
 
   .search-results {
     position: absolute;
     top: 100%;
+    left: 0;
     right: 0;
-    width: 300px;
+    width: 100%;
     max-height: 400px;
     overflow-y: auto;
     background: var(--color-background);
