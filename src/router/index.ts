@@ -1,19 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { authStore } from '@/store/auth';
-import LandingPage from '@/pages/LandingPage.vue';
-import SignUp from '@/pages/SignUp.vue';
-import Login from '@/pages/LoginPage.vue';
-import Dashboard from '@/pages/DashboardPage.vue';
-import EditProfilePage from '@/pages/EditProfilePage.vue';
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: LandingPage },
-    { path: '/signup', component: SignUp },
-    { path: '/login', component: Login },
-    { path: '/dashboard', component: Dashboard },
-    { path: '/profile/edit', component: EditProfilePage },
+    { path: '/', component: () => import('@/pages/LandingPage.vue') },
+    { path: '/signup', component: () => import('@/pages/SignUp.vue') },
+    { path: '/login', component: () => import('@/pages/LoginPage.vue') },
+    { path: '/dashboard', component: () => import('@/pages/DashboardPage.vue') },
+    { path: '/profile/edit', component: () => import('@/pages/EditProfilePage.vue') },
   ]
 });
 

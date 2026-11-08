@@ -57,7 +57,7 @@
         v-if="showModal && selectedGame"
         :game="selectedGame"
         :is-open="showModal"
-        :initial-rating="selectedGame?.personalRating"
+        :initial-rating="(selectedGame as UserGame)?.personalRating"
         @close="showModal = false"
         @confirm="saveGameToDashboard"
       />
@@ -88,6 +88,7 @@ interface Game {
 
 interface UserGame extends Game {
   personalRating: number;
+  display_order: number;
 }
 
 const gameInput = ref('');

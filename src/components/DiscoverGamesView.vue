@@ -5,7 +5,7 @@
       <p class="rec-subtitle">Hand-picked recommendations based on your interests and trending titles.</p>
     </header>
 
-    <div v-if="loading" class="loading-state">
+    <!-- <div v-if="loading" class="loading-state">
       <p>Discovering great games...</p>
     </div>
 
@@ -16,41 +16,42 @@
         :game="game"
         @edit="handleSelectGame"
       />
-    </div>
+    </div> -->
   </div>
 </template> 
 
-<!-- <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { supabase } from '@/supabase';
-import GameCard from '@/components/GameCard.vue';
+<script setup lang="ts">
 
-const emit = defineEmits(['select']);
-const loading = ref(true);
-const recommendedGames = ref<any[]>([]);
+// import { ref, onMounted } from 'vue';
+// import { supabase } from '@/supabase';
+// import GameCard from '@/components/GameCard.vue';
 
-async function fetchRecommendations() {
-  try {
-    const { data, error } = await supabase.functions.invoke('search-games', {
-      body: { recommendations: true }
-    });
+// const emit = defineEmits(['select']);
+// const loading = ref(true);
+// const recommendedGames = ref<any[]>([]);
 
-    if (error) throw error;
+// async function fetchRecommendations() {
+//   try {
+//     const { data, error } = await supabase.functions.invoke('search-games', {
+//       body: { recommendations: true }
+//     });
 
-    recommendedGames.value = data.results || [];
-  } catch (error) {
-    console.error('Error fetching recommendations via Edge Function:', error);
-  } finally {
-    loading.value = false;
-  }
-}
+//     if (error) throw error;
 
-function handleSelectGame(game: any) {
-  emit('select', game);
-}
+//     recommendedGames.value = data.results || [];
+//   } catch (error) {
+//     console.error('Error fetching recommendations via Edge Function:', error);
+//   } finally {
+//     loading.value = false;
+//   }
+// }
 
-onMounted(fetchRecommendations);
-</script> -->
+// function handleSelectGame(game: any) {
+//   emit('select', game);
+// }
+
+// onMounted(fetchRecommendations);
+</script>
 
 <style scoped>
 .discover-games-view {
