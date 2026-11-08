@@ -9,6 +9,7 @@
           v-for="(image, index) in images"
           :key="index"
           class="gallery-slide"
+          :class="{ 'active-slide': currentIndex === index }"
         >
           <img
             :src="image.itemImageSrc"
@@ -190,7 +191,7 @@ onUnmounted(() => {
 }
 
 /* Cinematic zoom effect for the active slide */
-.gallery-slide:nth-child(v-bind(currentIndex + 1)) .gallery-img {
+.active-slide .gallery-img {
   transform: scale(1.08);
 }
 
