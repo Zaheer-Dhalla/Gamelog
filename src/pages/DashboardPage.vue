@@ -21,9 +21,11 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="search-section">
         <div class="search-wrapper">
-          <label>Search Game: </label>
-          <InputText type="text" v-model="gameInput" placeholder="Search games..." @input="searchGames" class="search-input"/>
+          <InputText type="text" v-model="gameInput" placeholder="Search for a game to add to your library..." @input="searchGames" class="search-input"/>
           <div v-if="loading" class="search-results">
             <p class="p-2">Searching...</p>
           </div>
@@ -44,6 +46,7 @@
         :user-games="userGames"
         @edit="handleEditGame"
         @remove="handleRemoveGame"
+        @update-order="updateGameOrder"
       />
       <DiscoverGamesView
         v-else
@@ -114,21 +117,24 @@ async function fetchUserGames() {
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
     userGames.value = JSON.parse(cached);
-  }
+  } else {
+    const { data: gamesData, error } = await supabase
+      .from('user_games')
+      .select('*')
+      .eq('user_id', userId)
+      .order('personal_rating', { ascending: false })
+      .order('display_order', { ascending: true });
 
-  const { data: gamesData, error } = await supabase
-    .from('user_games')
-    .select('*')
-    .eq('user_id', userId);
-
-  if (!error && gamesData) {
-    const games = gamesData.map(row => ({
-      id: row.game_id,
-      ...row.game_data,
-      personalRating: row.personal_rating
-    }));
-    userGames.value = games;
-    localStorage.setItem(CACHE_KEY, JSON.stringify(games));
+    if (!error && gamesData) {
+      const games = gamesData.map(row => ({
+        id: row.game_id,
+        ...row.game_data,
+        personalRating: row.personal_rating,
+        display_order: row.display_order
+      }));
+      userGames.value = games;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(games));
+    }
   }
 }
 
@@ -193,6 +199,56 @@ async function handleRemoveGame(gameId: number) {
   }
 }
 
+async function updateGameOrder(orderedGames: UserGame[]) {
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData.user?.id;
+  if (!userId) return;
+
+  const updates = orderedGames.map((game, index) => {
+    const { id, personalRating, ...gameData } = game;
+    return {
+      user_id: userId,
+      game_id: id,
+      game_data: gameData,
+      personal_rating: personalRating,
+      display_order: index
+    };
+  });
+
+  const { error } = await supabase
+    .from('user_games')
+    .upsert(updates, { onConflict: 'user_id,game_id' });
+
+  if (error) {
+    console.error('Error updating game order:', error);
+    return;
+  }
+
+  // Instead of re-sorting a copy and assigning it back, which can be unstable
+  // if some display_orders are missing, we'll just update the specific games
+  // and let the computed property in MyGamesView handle the sorting.
+
+  const currentGames = [...userGames.value];
+
+  orderedGames.forEach((game, index) => {
+    const idx = currentGames.findIndex(g => g.id === game.id);
+    if (idx !== -1) {
+      currentGames[idx] = { ...game, display_order: index };
+    }
+  });
+
+  // To ensure the UI reacts immediately and correctly, we sort based on
+  // a strictly defined hierarchy: Rating DESC, then Order ASC.
+  userGames.value = currentGames.sort((a, b) => {
+    if (b.personalRating !== a.personalRating) {
+      return b.personalRating - a.personalRating;
+    }
+    return (a.display_order) - (b.display_order);
+  });
+
+  localStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+}
+
 async function saveGameToDashboard(userGame: UserGame) {
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData.user?.id;
@@ -236,7 +292,7 @@ async function saveGameToDashboard(userGame: UserGame) {
 
 <style scoped>
   .dashboard-wrapper {
-    max-width: 1400px;
+    max-width: 1500px;
     margin: 0 auto;
     padding: 2rem 1.5rem;
     display: flex;
@@ -318,28 +374,34 @@ async function saveGameToDashboard(userGame: UserGame) {
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
 
+  .search-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
   .search-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  .search-wrapper label {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 500;
+    width: 100%;
+    max-width: 600px;
   }
 
   .search-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
     border-radius: 10px !important;
   }
 
   .search-results {
     position: absolute;
     top: 100%;
+    left: 0;
     right: 0;
-    width: 300px;
+    width: 100%;
     max-height: 400px;
     overflow-y: auto;
     background: var(--color-background);

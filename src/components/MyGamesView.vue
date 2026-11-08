@@ -1,18 +1,25 @@
 <template>
   <div class="my-games-view">
-    <div class="game-container">
-      <template v-for="group in groupedGames" :key="group.rating">
-        <h3 class="rating-divider">
-          {{ group.rating }} Stars
-        </h3>
-        <GameCard
-          v-for="game in group.games"
-          :key="game.id"
-          :game="game"
-          @edit="handleEditGame"
-          @remove="handleRemoveGame"
-        />
-      </template>
+    <div class="game-container">    <template v-for="group in groupedGames" :key="group.rating">
+      <h3 class="rating-divider">
+        {{ group.rating }} Stars
+      </h3>
+      <draggable
+        v-model="group.games"
+        item-key="id"
+        handle=".drag-handle"
+        animation="300"
+        @change="onDragChange(group)"
+      >
+        <template #item="{ element: game }">
+          <GameCard
+            :game="game"
+            @edit="handleEditGame"
+            @remove="handleRemoveGame"
+          />
+        </template>
+      </draggable>
+    </template>
     </div>
   </div>
 </template>
@@ -20,6 +27,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import GameCard from '@/components/GameCard.vue';
+import draggable from 'vuedraggable';
 
 interface Game {
   id: number;
@@ -39,7 +47,7 @@ const props = defineProps<{
   userGames: UserGame[]
 }>();
 
-const emit = defineEmits(['edit', 'remove']);
+const emit = defineEmits(['edit', 'remove', 'update-order']);
 
 const groupedGames = computed(() => {
   const groups: Record<number, UserGame[]> = {};
@@ -54,12 +62,14 @@ const groupedGames = computed(() => {
   return Object.entries(groups)
     .map(([rating, games]) => ({
       rating: Number (rating),
-      games: [...games].sort((a, b) => b.personalRating - a.personalRating)
+      games: games
     }))
     .sort((a, b) => b.rating - a.rating);
 });
 
-function handleEditGame(game: UserGame) {
+function onDragChange(group: { rating: number, games: UserGame[] }) {
+  emit('update-order', group.games);
+}function handleEditGame(game: UserGame) {
   emit('edit', game);
 }
 

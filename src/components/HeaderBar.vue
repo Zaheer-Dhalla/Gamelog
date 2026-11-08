@@ -54,7 +54,7 @@ async function handleProfileAction(action: 'edit' | 'logout'): Promise<void> {
 }
 
 .header-inner {
-  max-width: 1440px;
+  max-width: 1500px;
   margin: 0 auto;
   padding: 0 1.5rem;
   height: 64px;

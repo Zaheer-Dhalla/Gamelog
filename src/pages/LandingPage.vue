@@ -76,7 +76,7 @@ import Button from 'primevue/button';
   align-items: center;
   justify-content: center;
   padding: 4rem 1.5rem;
-  max-width: 1440px;
+  max-width: 1500px;
   width: 100%;
   margin: 0 auto;
 }
@@ -90,7 +90,7 @@ import Button from 'primevue/button';
   grid-template-columns: 1fr 1.2fr;
   gap: 4rem;
   align-items: center;
-  max-width: 1400px;
+  max-width: 1560px;
   margin: 0 auto;
 }
 

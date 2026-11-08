@@ -2,7 +2,7 @@
   <div class="discover-games-view">
     <header class="rec-header">
       <h1 class="rec-title">Find Your Next Adventure</h1>
-      <p class="rec-subtitle">Hand-picked recommendations based on trending titles and community ratings.</p>
+      <p class="rec-subtitle">Hand-picked recommendations based on your interests and trending titles.</p>
     </header>
 
     <div v-if="loading" class="loading-state">
@@ -100,4 +100,4 @@ onMounted(fetchRecommendations);
     font-size: 2rem;
   }
 }
-</style> -->
+</style>
