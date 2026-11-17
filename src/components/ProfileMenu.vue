@@ -27,12 +27,12 @@
         <div class="menu-header">
           <div class="menu-user-info">
             <div class="menu-avatar-small">
-              <img v-if="avatarUrl" :src="avatarUrl" :alt="username" class="avatar-img" />
-              <span v-else class="avatar-initial">{{ username.charAt(0).toUpperCase() }}</span>
+              <img v-if="avatarUrl" :src="avatarUrl" :alt="safeUsername" class="avatar-img" />
+              <span v-else class="avatar-initial">{{ safeUsername.charAt(0).toUpperCase() }}</span>
             </div>
             <div class="menu-text">
-              <p class="menu-username">{{ username }}</p>
-              <p class="menu-email">{{ email }}</p>
+              <p class="menu-username">{{ safeUsername }}</p>
+              <p class="menu-email">{{ safeEmail }}</p>
             </div>
           </div>
         </div>
@@ -57,6 +57,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import DOMPurify from 'dompurify';
 
 interface Props {
   username: string;
@@ -67,8 +68,24 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits(['action']);
 
+// Sanitize function to prevent XSS from user data
+const sanitizeDisplayText = (text: string): string => {
+  return DOMPurify.sanitize(text);
+};
+
 const isOpen = ref(false);
-const avatarUrl = computed(() => props.avatarUrl);
+const avatarUrl = computed(() => {
+  // Sanitize avatar URL
+  return props.avatarUrl ? DOMPurify.sanitize(props.avatarUrl) : '';
+});
+
+const safeUsername = computed(() => {
+  return sanitizeDisplayText(props.username);
+});
+
+const safeEmail = computed(() => {
+  return sanitizeDisplayText(props.email);
+});
 
 function toggleMenu() {
   isOpen.value = !isOpen.value;

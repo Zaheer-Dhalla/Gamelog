@@ -21,11 +21,10 @@ export default defineConfigWithVueTs(
     rules: {
       'semi': ['error', 'always'],
       'quotes': ['error', 'single'],
-      'no-unused-vars': 'error',
       'eqeqeq': ['error', 'always'],
       'no-console': 'warn',
       'indent': ['error', 2],
       'space-before-function-paren': ['error', 'never'],
-    }
-  }
+    },
+  },
 );

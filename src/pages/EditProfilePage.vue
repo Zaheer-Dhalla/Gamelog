@@ -78,6 +78,7 @@ import Password from 'primevue/password';
 import { supabase } from '@/supabase';
 import { authStore } from '@/store/auth';
 import { getErrorMessage } from '@/utils/errors';
+import DOMPurify from 'dompurify';
 
 const router = useRouter();
 
@@ -88,31 +89,37 @@ const avatarUrl = ref('');
 const loading = ref(false);
 const errorMessage = ref('');
 
+// Sanitize function to prevent XSS from avatar URLs
+const sanitizeAvatarUrl = (url: string): string => {
+  return DOMPurify.sanitize(url);
+};
+
+// Sanitize all avatar options on initialization
 const avatarOptions = [
-  { name: 'Mario', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Mario&mouth=smile' },
-  { name: 'Luigi', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Luigi&mouth=smile' },
-  { name: 'Peach', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Peach&mouth=smile' },
-  { name: 'Link', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Link&mouth=smile' },
-  { name: 'Zelda', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Zelda&mouth=smile' },
-  { name: 'Kratos', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Kratos&mouth=smile' },
-  { name: 'Atreus', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Atreus&mouth=smile' },
-  { name: 'Geralt', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Geralt&mouth=smile' },
-  { name: 'Ciri', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ciri&mouth=smile' },
-  { name: 'Master Chief', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=MasterChief&mouth=smile' },
-  { name: 'Cortana', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Cortana&mouth=smile' },
-  { name: 'Sora', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sora&mouth=smile' },
-  { name: 'Cloud', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Cloud&mouth=smile' },
-  { name: 'Tifa', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Tifa&mouth=smile' },
-  { name: 'Samus', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Samus&mouth=smile' },
-  { name: 'Kirby', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Kirby&mouth=smile' },
-  { name: 'Pikachu', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Pikachu&mouth=smile' },
-  { name: 'Steve', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Steve&mouth=smile' },
-  { name: 'Alex', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&mouth=smile' },
-  { name: 'Ellie', url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ellie&mouth=smile' },
+  { name: 'Mario', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Mario&mouth=smile') },
+  { name: 'Luigi', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Luigi&mouth=smile') },
+  { name: 'Peach', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Peach&mouth=smile') },
+  { name: 'Link', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Link&mouth=smile') },
+  { name: 'Zelda', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Zelda&mouth=smile') },
+  { name: 'Kratos', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Kratos&mouth=smile') },
+  { name: 'Atreus', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Atreus&mouth=smile') },
+  { name: 'Geralt', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Geralt&mouth=smile') },
+  { name: 'Ciri', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Ciri&mouth=smile') },
+  { name: 'Master Chief', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=MasterChief&mouth=smile') },
+  { name: 'Cortana', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Cortana&mouth=smile') },
+  { name: 'Sora', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Sora&mouth=smile') },
+  { name: 'Cloud', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Cloud&mouth=smile') },
+  { name: 'Tifa', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Tifa&mouth=smile') },
+  { name: 'Samus', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Samus&mouth=smile') },
+  { name: 'Kirby', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Kirby&mouth=smile') },
+  { name: 'Pikachu', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Pikachu&mouth=smile') },
+  { name: 'Steve', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Steve&mouth=smile') },
+  { name: 'Alex', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&mouth=smile') },
+  { name: 'Ellie', url: sanitizeAvatarUrl('https://api.dicebear.com/7.x/avataaars/svg?seed=Ellie&mouth=smile') },
 ];
 
 function selectAvatar(url: string) {
-  avatarUrl.value = url;
+  avatarUrl.value = sanitizeAvatarUrl(url);
 }
 
 async function fetchProfile() {

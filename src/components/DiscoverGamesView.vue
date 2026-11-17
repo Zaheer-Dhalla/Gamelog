@@ -21,36 +21,42 @@
 </template> 
 
 <script setup lang="ts">
-
-// import { ref, onMounted } from 'vue';
-// import { supabase } from '@/supabase';
+import { ref, onMounted } from 'vue';
+import { supabase } from '@/supabase';
 // import GameCard from '@/components/GameCard.vue';
+import DOMPurify from 'dompurify';
+import type { Game } from '../types/game';
 
 // const emit = defineEmits(['select']);
-// const loading = ref(true);
-// const recommendedGames = ref<any[]>([]);
+const loading = ref(true);
+const recommendedGames = ref<Game[]>([]);
 
-// async function fetchRecommendations() {
-//   try {
-//     const { data, error } = await supabase.functions.invoke('search-games', {
-//       body: { recommendations: true }
-//     });
+async function fetchRecommendations() {
+  try {
+    const { data, error } = await supabase.functions.invoke('search-games', {
+      body: { recommendations: true }
+    });
 
-//     if (error) throw error;
+    if (error) throw error;
 
-//     recommendedGames.value = data.results || [];
-//   } catch (error) {
-//     console.error('Error fetching recommendations via Edge Function:', error);
-//   } finally {
-//     loading.value = false;
-//   }
-// }
+    // Sanitize recommendations to prevent XSS from external API data
+    recommendedGames.value = (data.results || []).map((game: Game) => ({
+      ...game,
+      name: DOMPurify.sanitize(game.name),
+      released: DOMPurify.sanitize(game.released),
+    }));
+  } catch (error) {
+    console.error('Error fetching recommendations via Edge Function:', error);
+  } finally {
+    loading.value = false;
+  }
+}
 
 // function handleSelectGame(game: any) {
 //   emit('select', game);
 // }
 
-// onMounted(fetchRecommendations);
+onMounted(fetchRecommendations);
 </script>
 
 <style scoped>
