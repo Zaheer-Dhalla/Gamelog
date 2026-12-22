@@ -2,7 +2,7 @@
 import DOMPurify from 'dompurify';
 
 export const secureStorage = {
-  setItem(key: string, value: string): void {
+  setItem(key: string, value: unknown): void {
     try {
       // Validate and sanitize key before storing
       const validatedKey = DOMPurify.sanitize(key);

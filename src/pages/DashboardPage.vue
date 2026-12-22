@@ -107,26 +107,36 @@ async function fetchUserGames() {
   if (!userId) return;
 
   const cached = secureStorage.getItem(CACHE_KEY);
+  let fromCache: UserGame[] | null = null;
   if (cached) {
-    userGames.value = JSON.parse(cached) as UserGame[];
-  } else {
-    const { data: gamesData, error } = await supabase
-      .from('user_games')
-      .select('*')
-      .eq('user_id', userId)
-      .order('personal_rating', { ascending: false })
-      .order('display_order', { ascending: true });
-
-    if (!error && gamesData) {
-      const games = gamesData.map(row => ({
-        id: row.game_id,
-        ...row.game_data,
-        personalRating: row.personal_rating,
-        display_order: row.display_order
-      }));
-      userGames.value = games;
-      secureStorage.setItem(CACHE_KEY, JSON.stringify(games));
+    try {
+      const parsed = JSON.parse(cached);
+      fromCache = Array.isArray(parsed) ? parsed : null;
+    } catch {
+      // Corrupt cache — ignore it and fetch from Supabase instead.
     }
+  }
+
+  if (fromCache) {
+    userGames.value = fromCache;
+    return;
+  }
+  const { data: gamesData, error } = await supabase
+    .from('user_games')
+    .select('*')
+    .eq('user_id', userId)
+    .order('personal_rating', { ascending: false })
+    .order('display_order', { ascending: true });
+
+  if (!error && gamesData) {
+    const games = gamesData.map(row => ({
+      id: row.game_id,
+      ...row.game_data,
+      personalRating: row.personal_rating,
+      display_order: row.display_order
+    }));
+    userGames.value = games;
+    secureStorage.setItem(CACHE_KEY, games);
   }
 }
 
@@ -193,7 +203,7 @@ async function handleRemoveGame(gameId: number) {
 
   if (!error) {
     userGames.value = userGames.value.filter(g => g.id !== gameId);
-    secureStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+    secureStorage.setItem(CACHE_KEY, userGames.value);
   }
 }
 
@@ -244,7 +254,7 @@ async function updateGameOrder(orderedGames: UserGame[]) {
     return (a.display_order) - (b.display_order);
   });
 
-  secureStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+  secureStorage.setItem(CACHE_KEY, userGames.value);
 }
 
 async function saveGameToDashboard(userGame: UserGame) {
@@ -284,7 +294,7 @@ async function saveGameToDashboard(userGame: UserGame) {
   } else {
     userGames.value.push(userGame);
   }
-  secureStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+  secureStorage.setItem(CACHE_KEY, userGames.value);
 }
 </script>
 
