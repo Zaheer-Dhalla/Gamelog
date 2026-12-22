@@ -15,7 +15,7 @@
       <img :src="game.background_image" :alt="game.name" class="w-16 h-16 object-cover rounded-lg" />
 
       <span class="flex-1 font-bold text-lg truncate" :style="{ color: 'var(--container-text)' }">
-        {{ game.name }}
+        {{ sanitizeGameData(game).name }}
       </span>
 
       <div class="flex gap-1" :aria-label="`Rating: ${game.personalRating} out of 5 stars`" role="img">
@@ -68,6 +68,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
+import DOMPurify from 'dompurify';
 
 interface Game {
   id: number;
@@ -89,6 +90,16 @@ interface Game {
 interface UserGame extends Game {
   personalRating: number;
 }
+
+// Sanitize function to prevent XSS from external API data
+const sanitizeGameData = (game: Game): Game => {
+  return {
+    ...game,
+    name: DOMPurify.sanitize(game.name),
+    slug: DOMPurify.sanitize(game.slug),
+    released: DOMPurify.sanitize(game.released),
+  };
+};
 
 defineProps<{
   game: UserGame;

@@ -9,7 +9,14 @@
             <div class="flex flex-col gap-6">
                 <div class="flex flex-col gap-2">
                     <label for="username" class="font-medium leading-normal">Username</label>
-                    <InputText id="username" v-model="username" type="text" placeholder="Username" class="w-full px-3 py-2 shadow-sm rounded-lg" />
+                    <InputText
+        id="username"
+        v-model="username"
+        type="text"
+        placeholder="Username"
+        class="w-full px-3 py-2 shadow-sm rounded-lg"
+        @input="username = sanitizeInput(username)"
+      />
                 </div>
                 <div class="flex flex-col gap-2">
                     <label for="email" class="font-medium leading-normal">Email Address</label>
@@ -41,6 +48,8 @@ import Password from 'primevue/password';
 import { supabase } from '@/supabase';
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+// import { getCSRFToken } from '@/utils/csrf';
+import { sanitizeInput } from '@/utils/validation';
 
 const router = useRouter();
 const username = ref('');
@@ -51,37 +60,57 @@ const loading = ref(false);
 const signUpError = ref('');
 
 
-const isDataEntered = computed<boolean>(() => 
-  !!username.value && 
-  !!email.value && 
-  !!password1.value && 
-  !!password2.value && 
+const isDataEntered = computed<boolean>(() =>
+  !!username.value &&
+  !!email.value &&
+  !!password1.value &&
+  !!password2.value &&
   password1.value === password2.value
 );
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 async function validateFields(): Promise<boolean> {
+  // Import validation functions
+  const { validators, sanitizeInput } = await import('@/utils/validation').then(m => m);
 
-  if (!username.value) {
-    signUpError.value = 'Username is required';
+  // Sanitize inputs before validation
+  const sanitizedUsername = sanitizeInput(username.value);
+  const sanitizedEmail = sanitizeInput(email.value);
+
+  // Validate inputs
+  const usernameValidation = validators.username(sanitizedUsername);
+  const emailValidation = validators.email(sanitizedEmail);
+  const passwordValidation = validators.password(password1.value);
+  const passwordMatchValidation = validators.passwordMatch(password1.value, password2.value);
+
+  if (!usernameValidation.isValid) {
+    signUpError.value = usernameValidation.error!;
     return false;
   }
-  
-  if (!email.value || !isValidEmail(email.value)) {
-    signUpError.value = 'Please enter a valid email';
+
+  if (!emailValidation.isValid) {
+    signUpError.value = emailValidation.error!;
     return false;
   }
-  if (!password1.value || password1.value.length < 6) {
-    signUpError.value = 'Password must be at least 6 characters';
+
+  if (!passwordValidation.isValid) {
+    signUpError.value = passwordValidation.error!;
     return false;
   }
-  // Check if username is already taken
+
+  if (!passwordMatchValidation.isValid) {
+    signUpError.value = passwordMatchValidation.error!;
+    return false;
+  }
+
+  // Update username with sanitized version if different
+  if (sanitizedUsername !== username.value) {
+    username.value = sanitizedUsername;
+  }
+  // Check if username is already taken (use sanitized username)
   const { data: existingUsername } = await supabase
     .from('profiles')
     .select('username')
-    .eq('username', username.value)
+    .eq('username', sanitizedUsername)
     .single();
 
   if (existingUsername) {
@@ -89,11 +118,11 @@ async function validateFields(): Promise<boolean> {
     return false;
   }
 
-  // Check if email is already taken
+  // Check if email is already taken (use sanitized email)
   const { data: existingEmail } = await supabase
     .from('profiles')
     .select('email')
-    .eq('email', email.value)
+    .eq('email', sanitizedEmail)
     .single();
 
   if (existingEmail) {
@@ -111,6 +140,9 @@ async function signUp() {
     loading.value = false;
     return;
   }
+
+  // Get CSRF token for protection (MAYBE IMPLEMENT LATER ???)
+  // const csrfToken = getCSRFToken();
 
   const { data, error: err } = await supabase.auth.signUp({
     email: email.value,

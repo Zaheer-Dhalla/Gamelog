@@ -12,9 +12,9 @@
       <button class="close-button" @click="$emit('close')" aria-label="Close modal">&times;</button>
 
       <div class="modal-header">
-        <img :src="game.background_image" :alt="game.name" class="modal-image" />
-        <h2 id="modal-title" class="modal-title">{{ game.name }}</h2>
-        <p class="modal-subtitle">{{ game.released }}</p>
+        <img :src="game.background_image" :alt="sanitizeGameData(game).name" class="modal-image" />
+        <h2 id="modal-title" class="modal-title">{{ sanitizeGameData(game).name }}</h2>
+        <p class="modal-subtitle">{{ sanitizeGameData(game).released }}</p>
       </div>
 
       <div class="rating-section">
@@ -71,6 +71,7 @@
 
 <script lang="ts" setup>
 import { ref, watch, nextTick } from 'vue';
+import DOMPurify from 'dompurify';
 
 interface Game {
   id: number;
@@ -78,6 +79,15 @@ interface Game {
   background_image: string;
   released: string;
 }
+
+// Sanitize function to prevent XSS from external API data
+const sanitizeGameData = (game: Game): Game => {
+  return {
+    ...game,
+    name: DOMPurify.sanitize(game.name),
+    released: DOMPurify.sanitize(game.released),
+  };
+};
 
 const props = defineProps<{
   game: Game;

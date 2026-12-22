@@ -25,7 +25,7 @@
 
       <div class="search-section">
         <div class="search-wrapper">
-          <InputText type="text" v-model="gameInput" placeholder="Search for a game to add to your library..." @input="searchGames" class="search-input"/>
+          <InputText v-if="activeTab !== 'discover'" type="text" v-model="gameInput" placeholder="Search for a game to add to your library..." @input="searchGames" class="search-input"/>
           <div v-if="loading" class="search-results">
             <p class="p-2">Searching...</p>
           </div>
@@ -73,23 +73,10 @@ import GameRatingModal from '@/components/GameRatingModal.vue';
 import InputText from 'primevue/inputtext';
 import MyGamesView from '@/components/MyGamesView.vue';
 import DiscoverGamesView from '@/components/DiscoverGamesView.vue';
+import DOMPurify from 'dompurify';
+import type { Game, UserGame} from '../types/game';
 
 const route = useRoute();
-
-interface Game {
-  id: number;
-  slug: string;
-  name: string;
-  released: string;
-  updated: string;
-  background_image: string;
-  platforms: string[];
-}
-
-interface UserGame extends Game {
-  personalRating: number;
-  display_order: number;
-}
 
 const gameInput = ref('');
 const games = ref<Game[]>([]);
@@ -101,6 +88,10 @@ const userGames = ref<UserGame[]>([]);
 const isDataLoading = ref(true);
 
 const CACHE_KEY = 'gamelog_user_games';
+
+// Import secure storage utility
+import { secureStorage } from '@/utils/secureStorage';
+
 
 // Sync tab with URL query
 watch(() => route.query.tab, (newTab) => {
@@ -115,9 +106,9 @@ async function fetchUserGames() {
   const userId = authStore.userId;
   if (!userId) return;
 
-  const cached = localStorage.getItem(CACHE_KEY);
+  const cached = secureStorage.getItem(CACHE_KEY);
   if (cached) {
-    userGames.value = JSON.parse(cached);
+    userGames.value = JSON.parse(cached) as UserGame[];
   } else {
     const { data: gamesData, error } = await supabase
       .from('user_games')
@@ -134,7 +125,7 @@ async function fetchUserGames() {
         display_order: row.display_order
       }));
       userGames.value = games;
-      localStorage.setItem(CACHE_KEY, JSON.stringify(games));
+      secureStorage.setItem(CACHE_KEY, JSON.stringify(games));
     }
   }
 }
@@ -164,7 +155,13 @@ async function searchGames() {
         console.error('Edge Function error:', error);
         throw error;
       }
-      games.value = data.results || [];
+
+      // Sanitize search results to prevent XSS from external API data
+      games.value = (data.results || []).map((game: Game) => ({
+        ...game,
+        name: DOMPurify.sanitize(game.name),
+        released: DOMPurify.sanitize(game.released),
+      }));
     } catch (error) {
       console.error('Error searching games via Edge Function:', error);
     } finally {
@@ -196,7 +193,7 @@ async function handleRemoveGame(gameId: number) {
 
   if (!error) {
     userGames.value = userGames.value.filter(g => g.id !== gameId);
-    localStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+    secureStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
   }
 }
 
@@ -247,7 +244,7 @@ async function updateGameOrder(orderedGames: UserGame[]) {
     return (a.display_order) - (b.display_order);
   });
 
-  localStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+  secureStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
 }
 
 async function saveGameToDashboard(userGame: UserGame) {
@@ -287,7 +284,7 @@ async function saveGameToDashboard(userGame: UserGame) {
   } else {
     userGames.value.push(userGame);
   }
-  localStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
+  secureStorage.setItem(CACHE_KEY, JSON.stringify(userGames.value));
 }
 </script>
 

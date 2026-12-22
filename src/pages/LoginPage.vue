@@ -46,6 +46,8 @@ import { supabase } from '@/supabase';
 import { useRouter } from 'vue-router';
 import { ref, computed } from 'vue';
 import { authStore } from '@/store/auth';
+// import { getCSRFToken } from '@/utils/csrf';
+import { sanitizeInput, validators } from '@/utils/validation';
 
 const user = ref('');
 const password = ref('');
@@ -58,16 +60,20 @@ const isDataEntered = computed<boolean>(() =>
 );
 
 
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+function isValidEmail(email: string): boolean {  
+  const result = validators.email(email);
+  return result.isValid;
 }
 async function login() {
   loading.value = true;
 
   let loginEmail = user.value;
 
-  if (!isValidEmail(user.value)) {
-    const { data, error } = await supabase.rpc('get_email_by_username', { p_username: user.value });
+  // Sanitize username input before validation
+  const sanitizedUsername = sanitizeInput(user.value);
+
+  if (!isValidEmail(sanitizedUsername)) {
+    const { data, error } = await supabase.rpc('get_email_by_username', { p_username: sanitizedUsername });
 
     if (error || !data) {
       loginError.value = 'No account found with that username';
@@ -76,6 +82,9 @@ async function login() {
     }
     loginEmail = data;
   }
+
+  // Get CSRF token for protection (MAYBE IMPLEMENT LATER???)
+  //   const csrfToken = getCSRFToken();
 
   const { error: err } = await supabase.auth.signInWithPassword({
     email: loginEmail,
